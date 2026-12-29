@@ -95,6 +95,9 @@ final class Brain {
         List<String> recent = history(player, id);
         String user = String.join("\n", recent.subList(Math.max(0, recent.size() - 6), recent.size()));
         String custom = id == CharacterId.JOB ? Services.config().customPromptJob : Services.config().customPromptTaska;
+        custom += c.hasActiveHire()
+                ? "\nKontrak sewa AKTIF. Kamu boleh menjalankan perintah yang sah dari pemain pemilik kontrak."
+                : "\nKontrak sewa TIDAK AKTIF. Kamu hanya boleh mengobrol dan menjawab informasi. Jangan berjanji mengikuti pemain, membantu pekerjaan, membuka ransel, atau melakukan aksi apa pun. Sampaikan bahwa pemain perlu menyewa dengan emerald.";
         String system = LlmProtocol.systemPrompt(id.displayName, c.personality(), custom, situation, memories);
         LlmProtocol.ask(provider, Services.config().llmUrl, Services.config().llmModel, Services.apiKey(provider),
                 system, user).whenComplete((result, error) -> server.execute(() -> {

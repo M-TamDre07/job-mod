@@ -17,7 +17,7 @@ final class Orders {
         if (orders.isEmpty()) return "";
         boolean social = orders.stream().allMatch(o -> o.type() == Order.Type.GREET || o.type() == Order.Type.THANKS
                 || o.type() == Order.Type.STATUS || o.type() == Order.Type.CLARIFY);
-        if (!social && !c.isOwner(player)) return "Aku hanya menerima perintah dari temanku. Klik kanan aku dulu.";
+        if (!social && !c.isOwner(player)) return "Aku tidak mengikuti atau menerima pekerjaan tanpa kontrak sewa aktif. Bawa emerald untuk menyewa.";
         String dim = player.getServerWorld().getRegistryKey().getValue().getPath();
         BlockPos at = player.getBlockPos();
 

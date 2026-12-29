@@ -15,9 +15,11 @@ public final class CompanionRegistry extends PersistentState {
     public record Entry(UUID uuid, String dimension, BlockPos pos) {}
 
     private final Map<CharacterId, Entry> entries = new EnumMap<>(CharacterId.class);
+    private UUID worldIdentity = UUID.randomUUID();
 
     public static CompanionRegistry fromNbt(NbtCompound nbt) {
         CompanionRegistry registry = new CompanionRegistry();
+        if (nbt.containsUuid("world_identity")) registry.worldIdentity = nbt.getUuid("world_identity");
         for (CharacterId id : CharacterId.values()) {
             if (!nbt.contains(id.key())) continue;
             NbtCompound e = nbt.getCompound(id.key());
@@ -28,6 +30,7 @@ public final class CompanionRegistry extends PersistentState {
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbt) {
+        nbt.putUuid("world_identity", worldIdentity);
         entries.forEach((id, entry) -> {
             NbtCompound e = new NbtCompound();
             e.putUuid("uuid", entry.uuid());
@@ -39,9 +42,11 @@ public final class CompanionRegistry extends PersistentState {
     }
 
     public Entry get(CharacterId id) { return entries.get(id); }
+    public UUID worldIdentity() { return worldIdentity; }
 
-    /** false jika identitas ini sudah dipegang entitas lain. */
+    /** Menolak entitas yang dipindahkan dari save lain atau menduplikasi identitas Job/Taska. */
     public boolean claim(CompanionEntity entity) {
+        if (!entity.bindWorldIdentity(worldIdentity)) return false;
         Entry entry = entries.get(entity.characterId());
         if (entry == null) {
             update(entity, (ServerWorld) entity.getWorld());

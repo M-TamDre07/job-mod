@@ -37,3 +37,13 @@ Pakai dunia baru atau cadangan. Catat yang gagal beserta `logs/latest.log`.
 9. Lawan zombie, skeleton, dan creeper (dengan busur); jatuhkan Job ke lava: totem berulang.
 10. Dengan Taska dari dunia 4.x: semua barangnya berpindah ke ransel Job.
 11. Server dengan dua pemain: pemain kedua tidak bisa memerintah atau membuka ransel.
+
+
+## Fitur kontrak dan lisensi (branch pengembangan)
+
+- Kontrak dihitung dari waktu dunia: satu hari Minecraft = 24.000 ticks.
+- Harga bawaan 1 emerald per hari, batas akumulasi bawaan 7 hari.
+- Ketika habis, companion berpamitan, mengembalikan inventaris, lalu despawn.
+- Spawn probability dibuat acak untuk konfigurasi baru dan hanya ada di sisi server.
+- Lisensi Ed25519 offline dan world identity membantu mendeteksi distribusi/duplikasi yang tidak sah; bukan DRM anti-crack yang absolut.
+- Belum ada pengujian multiplayer dan pengujian di dalam game untuk transaksi serta perpisahan. Tes unit tambahan memeriksa perhitungan kontrak dan verifikasi tanda tangan digital.

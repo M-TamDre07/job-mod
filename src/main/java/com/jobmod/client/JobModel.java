@@ -30,6 +30,13 @@ public class JobModel extends PlayerEntityModel<CompanionEntity> {
                 rightArm.pitch = -2.7f;
                 rightArm.roll = 0.3f + MathHelper.sin(progress * 0.8f) * 0.45f;
             }
+            case CompanionEntity.DEPARTING -> {
+                head.pitch += 0.35f + MathHelper.sin(progress * 0.15f) * 0.08f;
+                rightArm.pitch = -0.25f;
+                leftArm.pitch = -0.25f;
+                rightArm.roll = -0.08f;
+                leftArm.roll = 0.08f;
+            }
             default -> { }
         }
         rightSleeve.copyTransform(rightArm);

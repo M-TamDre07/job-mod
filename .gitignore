@@ -14,3 +14,8 @@ config/job_mod/voice.json
 config/job_mod/*.sqlite
 config/job_mod/*.db
 src/main/resources/job_mod/intent.bin
+
+config/job_mod/installation.id
+config/job_mod/license.json
+jobmod-license-private.pem
+jobmod-license-public.pem

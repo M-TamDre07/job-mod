@@ -1,38 +1,51 @@
 package com.jobmod.mod;
 
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 
 final class Interactions {
     private Interactions() {}
 
-    /** Klik kanan: beri hadiah, buka ransel (jongkok), atau buka menu. */
+    /** Klik kanan membuka menu, membayar sewa, memperpanjang, atau membuka ransel pemilik aktif. */
     static void use(CompanionEntity c, ServerPlayerEntity player) {
         String name = c.characterId().displayName;
-        if (c.owner() == null && !"HOSTILE".equals(Services.relation(player).state)) {
-            c.setOwner(player);
-            Services.remember(c, "teman", "Berteman dengan " + c.ownerName(), true);
-            player.sendMessage(Text.literal(name + " sekarang temanmu."), true);
+        if (!Services.isOperational()) {
+            player.sendMessage(Text.literal("Job Mod tidak aktif: lisensi server belum valid."), true);
+            return;
         }
-        ItemStack held = player.getMainHandStack();
-        if (held.isOf(Items.EMERALD) || held.isFood()) {
-            long now = c.getWorld().getTime();
-            if (now - c.lastGiftTick < 1200) {
-                player.sendMessage(Text.literal(name + " baru saja menerima hadiah. Coba lagi nanti."), true);
+        if (c.isLeaving()) {
+            player.sendMessage(Text.literal(name + " sedang berpamitan."), true);
+            return;
+        }
+
+        if (c.hasActiveHire()) {
+            if (!c.isOwner(player)) {
+                player.sendMessage(Text.literal(name + " sedang disewa oleh pemain lain."), true);
                 return;
             }
-            c.lastGiftTick = now;
-            if (held.isFood()) c.feed(held.getItem().getFoodComponent().getHunger());
-            if (!player.isCreative()) held.decrement(1);
-            Services.trust(player, 4, "Memberi hadiah");
-            c.heal(4); c.wave();
-            player.getServerWorld().spawnParticles(ParticleTypes.HEART, c.getX(), c.getY() + 2.2, c.getZ(), 6, 0.3, 0.2, 0.3, 0);
-            Services.remember(c, "hadiah", "Menerima hadiah dari " + player.getGameProfile().getName(), true);
-            player.sendMessage(Text.literal(name + ": Terima kasih!"), true);
-        } else if (player.isSneaking()) ServerNet.openBackpack(c, player);
-        else ServerNet.sendSnapshot(player, c.characterId(), true, "");
+            if (player.getMainHandStack().isOf(Items.EMERALD)) {
+                player.sendMessage(Text.literal(HireService.hire(c, player)), true);
+                ServerNet.sendSnapshot(player, c.characterId(), false, "");
+            } else if (player.isSneaking()) {
+                ServerNet.openBackpack(c, player);
+            } else {
+                ServerNet.sendSnapshot(player, c.characterId(), true, "");
+            }
+            return;
+        }
+
+        if (c.owner() != null) {
+            player.sendMessage(Text.literal(name + " sedang menyelesaikan perpisahannya."), true);
+            return;
+        }
+        if (player.getMainHandStack().isOf(Items.EMERALD)) {
+            player.sendMessage(Text.literal(HireService.hire(c, player)), true);
+            ServerNet.sendSnapshot(player, c.characterId(), true, "");
+        } else {
+            ServerNet.sendSnapshot(player, c.characterId(), true,
+                    "Aku bekerja dengan kontrak: " + Services.config().hireCostEmeralds + " emerald untuk "
+                            + Services.config().hireDurationDays + " hari Minecraft. Bawa emerald untuk menyewa.");
+        }
     }
 }

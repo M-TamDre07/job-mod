@@ -3,6 +3,7 @@ package com.jobmod.mod;
 import com.jobmod.core.AtomicJsonStore;
 import com.google.gson.JsonParser;
 import com.jobmod.core.CharacterId;
+import com.jobmod.core.LicenseManager;
 import com.jobmod.core.LlmProtocol;
 import com.jobmod.core.MemoryDatabase;
 import com.jobmod.core.ModConfig;
@@ -72,7 +73,10 @@ public final class Services {
 
     private static void start(MinecraftServer server) {
         config = AtomicJsonStore.loadOrDefault(configPath(), ModConfig.class, ModConfig::new).clamp();
-        saveConfig(); loadSecrets();
+        saveConfig();
+        LicenseManager.initialize(configPath().getParent());
+        LOG.info("Job Mod license state: {}", LicenseManager.verdict().reason());
+        loadSecrets();
         registry = server.getOverworld().getPersistentStateManager()
                 .getOrCreate(CompanionRegistry::fromNbt, CompanionRegistry::new, "job_mod_registry");
         try {
@@ -92,6 +96,20 @@ public final class Services {
     public static ModConfig config() { return config; }
     public static MemoryDatabase database() { return database; }
     public static CompanionRegistry registry() { return registry; }
+    public static boolean isOperational() { return LicenseManager.operational(); }
+
+    public static Snapshot.ClientConfig clientConfig() {
+        Snapshot.ClientConfig out = new Snapshot.ClientConfig();
+        out.hireCostEmeralds = config.hireCostEmeralds;
+        out.hireDurationDays = config.hireDurationDays;
+        out.maxHireDays = config.maxHireDays;
+        out.naturalSpawn = config.naturalSpawn;
+        out.llmProvider = config.llmProvider;
+        out.cloudConsent = config.cloudConsent;
+        out.autoCamp = config.autoCamp;
+        out.twinEnabled = config.twinEnabled;
+        return out;
+    }
 
     private static Map<String, String> secrets = new HashMap<>();
 

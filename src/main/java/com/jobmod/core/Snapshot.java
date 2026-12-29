@@ -3,7 +3,7 @@ package com.jobmod.core;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Data yang dikirim server ke layar GUI (sebagai JSON). Hanya berisi nilai nyata dari server. */
+/** Hanya data tampilan yang aman dikirim ke klien. Konfigurasi spawn privat tidak ikut diserialisasi. */
 public final class Snapshot {
     public boolean open;
     public String notice = "";
@@ -14,15 +14,29 @@ public final class Snapshot {
     public List<Memory> memories = new ArrayList<>();
     public List<String> chat = new ArrayList<>();
     public List<Offer> offers = new ArrayList<>();
-    public ModConfig config;
+    public ClientConfig config;
     public boolean llmEnabled;
     public boolean llmBusy;
     public boolean twin;
+
+    public static final class ClientConfig {
+        public int hireCostEmeralds;
+        public int hireDurationDays;
+        public int maxHireDays;
+        public boolean naturalSpawn;
+        public String llmProvider = "off";
+        public boolean cloudConsent;
+        public boolean autoCamp;
+        public boolean twinEnabled;
+    }
+
     public static final class Companion {
-        public boolean exists, loaded, mine, near, combat;
+        public boolean exists, loaded, mine, near, combat, hired, leaving;
         public String owner = "", dimension = "", mode = "", note = "";
         public float health, maxHealth;
         public int x, y, z, usedSlots, totems, hunger;
+        public int hireCostEmeralds = 1, hireDurationDays = 1;
+        public long hireTicksRemaining;
         public String activity = "";
     }
     public static final class Relation { public double trust = 50, familiarity = 0; public String state = "NEUTRAL"; }

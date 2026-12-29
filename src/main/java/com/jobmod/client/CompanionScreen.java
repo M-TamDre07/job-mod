@@ -1,7 +1,6 @@
 package com.jobmod.client;
 
 import com.jobmod.core.CharacterId;
-import com.jobmod.core.ModConfig;
 import com.jobmod.core.Snapshot;
 import com.jobmod.mod.CompanionEntity;
 import com.jobmod.mod.ModContent;
@@ -85,6 +84,12 @@ public class CompanionScreen extends Screen {
         if (s == null) return;
 
         switch (tab) {
+            case 0 -> {
+                boolean canHire = s.companion.loaded && s.companion.near && !s.companion.leaving
+                        && (!s.companion.hired || s.companion.mine);
+                String hireLabel = s.companion.hired ? "Perpanjang sewa" : "Sewa dengan emerald";
+                button(hireLabel, cx, cy + 170, cw, 18, canHire, () -> JobModClient.send("hire", ""));
+            }
             case 1 -> {
                 boolean can = s.companion.loaded && s.companion.mine;
                 int bw = cw / 2 - 2;
@@ -122,20 +127,30 @@ public class CompanionScreen extends Screen {
             }
             case 6 -> {
                 if (s.config == null) return;
-                String[] keys = {"single", "wild", "camp", "village", "nether", "end", "cooldown"};
+                String[] keys = {"hirecost", "hiredays", "hiremax"};
+                String[] labels = {
+                        "Harga: " + s.config.hireCostEmeralds + " emerald",
+                        "Durasi: " + s.config.hireDurationDays + " hari",
+                        "Batas: " + s.config.maxHireDays + " hari"
+                };
                 for (int i = 0; i < keys.length; i++) {
-                    final String key = keys[i]; final int step = key.equals("cooldown") ? 60 : 1;
-                    button("-", cx + cw - 40, cy + i * 18, 18, 16, true, () -> JobModClient.send("config", key + ":" + -step));
-                    button("+", cx + cw - 20, cy + i * 18, 18, 16, true, () -> JobModClient.send("config", key + ":" + step));
+                    final String key = keys[i];
+                    button(labels[i], cx, cy + i * 22, cw - 44, 18, true, () -> {});
+                    button("-", cx + cw - 40, cy + i * 22, 18, 16, true,
+                            () -> JobModClient.send("config", key + ":-1"));
+                    button("+", cx + cw - 20, cy + i * 22, 18, 16, true,
+                            () -> JobModClient.send("config", key + ":1"));
                 }
-                button("Spawn alami: " + (s.config.naturalSpawn ? "ya" : "tidak"), cx, cy + 128, cw, 16, true,
+                button("Spawn alami: " + (s.config.naturalSpawn ? "aktif" : "mati"), cx, cy + 70, cw, 16, true,
                         () -> JobModClient.send("config", "spawn:1"));
-                button("Otak AI: " + s.config.llmProvider, cx, cy + 146, cw, 16, true,
+                button("Model AI: " + s.config.llmProvider, cx, cy + 88, cw, 16, true,
                         () -> JobModClient.send("config", "llm:1"));
-                button("Data ke cloud: " + (s.config.cloudConsent ? "diizinkan" : "tidak"), cx, cy + 164, cw / 2 - 2, 16,
+                button("Data cloud: " + (s.config.cloudConsent ? "diizinkan" : "tidak"), cx, cy + 106, cw, 16,
                         true, () -> JobModClient.send("config", "consent:1"));
-                button("Kemah otomatis: " + (s.config.autoCamp ? "ya" : "tidak"), cx + cw / 2 + 2, cy + 164, cw / 2 - 2, 16,
+                button("Kemah otomatis: " + (s.config.autoCamp ? "aktif" : "mati"), cx, cy + 124, cw / 2 - 2, 16,
                         true, () -> JobModClient.send("config", "autocamp:1"));
+                button("Taska: " + (s.config.twinEnabled ? "aktif" : "mati"), cx + cw / 2 + 2, cy + 124,
+                        cw / 2 - 2, 16, true, () -> JobModClient.send("config", "twins:1"));
             }
             default -> { }
         }
@@ -152,9 +167,11 @@ public class CompanionScreen extends Screen {
         Snapshot s = JobModClient.latest;
         if (s == null) return "kosong";
         StringBuilder key = new StringBuilder().append(s.companion.loaded).append(s.companion.mine)
-                .append(s.companion.near).append(s.companion.mode).append(s.llmBusy).append(s.relation.state).append(s.twin);
+                .append(s.companion.near).append(s.companion.mode).append(s.companion.hired)
+                .append(s.companion.leaving).append(s.llmBusy).append(s.relation.state).append(s.twin);
         if (s.config != null) key.append(s.config.naturalSpawn).append(s.config.llmProvider).append(s.config.cloudConsent)
-                .append(s.config.autoCamp);
+                .append(s.config.autoCamp).append(s.config.twinEnabled).append(s.config.hireCostEmeralds)
+                .append(s.config.hireDurationDays).append(s.config.maxHireDays);
         return key.toString();
     }
 
@@ -271,7 +288,10 @@ public class CompanionScreen extends Screen {
                 if (c.loaded) {
                     rows.add(String.format("Darah: %.0f / %.0f", c.health, c.maxHealth));
                     rows.add("Kegiatan: " + c.activity); rows.add("Lapar: " + c.hunger + " / 20");
-                    rows.add("Teman: " + (c.owner.isEmpty() ? "belum ada" : c.owner));
+                    rows.add("Pemilik kontrak: " + (c.owner.isEmpty() ? "belum ada" : c.owner));
+                    rows.add("Status sewa: " + (c.leaving ? "berpamitan" : c.hired
+                            ? "aktif · " + ((c.hireTicksRemaining + 23999) / 24000) + " hari Minecraft"
+                            : "belum disewa"));
                     rows.add("Ransel: " + c.usedSlots + " / 72");
                     if (!c.note.isEmpty()) rows.add("Kendala: " + c.note);
                 }
@@ -280,7 +300,7 @@ public class CompanionScreen extends Screen {
                 rows.add("Jawaban obrolan: " + (s.llmEnabled ? "lokal + LLM" : "lokal"));
                 for (int i = 0; i < rows.size(); i++) line(context, rows.get(i), x, y + i * 13, 0xFFFFFFFF);
             }
-            case 1 -> line(context, c.mine ? "Perintah untuk " + name : "Klik kanan " + name + " dulu untuk berteman.",
+            case 1 -> line(context, c.mine ? "Perintah aktif selama kontrak sewa." : "Sewa dengan emerald untuk mengaktifkan perintah.",
                     x, y + 132, 0xFFAAAAAA);
             case 2 -> {
                 if (s.skills.isEmpty()) line(context, "Belum ada pengalaman kerja.", x, y, 0xFFAAAAAA);
@@ -320,12 +340,17 @@ public class CompanionScreen extends Screen {
                 else if (!c.near) line(context, "Mendekatlah ke " + name + " untuk berdagang.", x, y + 92, 0xFFAAAAAA);
             }
             case 6 -> {
-                ModConfig cfg = s.config;
+                Snapshot.ClientConfig cfg = s.config;
                 if (cfg == null) { line(context, "Hanya operator yang boleh mengatur.", x, y, 0xFFAAAAAA); return; }
-                String[] rows = {"Satu karakter: " + cfg.overworldSingle + "%", "Berdua, alam liar: " + cfg.wildernessPair + "%",
-                        "Berdua, kemah: " + cfg.campsitePair + "%", "Berdua, desa: " + cfg.villagePair + "%",
-                        "Nether: " + cfg.netherOverall + "%", "The End: " + cfg.endOverall + "%",
-                        "Jeda spawn: " + cfg.spawnCooldownSeconds + " dtk"};
+                String[] rows = {
+                        "Harga: " + cfg.hireCostEmeralds + " emerald",
+                        "Durasi pembayaran: " + cfg.hireDurationDays + " hari Minecraft",
+                        "Batas kontrak: " + cfg.maxHireDays + " hari Minecraft",
+                        "Spawn alami: " + (cfg.naturalSpawn ? "aktif" : "mati"),
+                        "Model AI: " + cfg.llmProvider,
+                        "Data cloud: " + (cfg.cloudConsent ? "diizinkan" : "tidak"),
+                        "Taska: " + (cfg.twinEnabled ? "aktif" : "mati")
+                };
                 for (int i = 0; i < rows.length; i++) line(context, rows[i], x, y + 4 + i * 18, 0xFFFFFFFF);
             }
             default -> { }

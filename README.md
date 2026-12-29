@@ -101,3 +101,12 @@ JAR hasil build tersedia di `build/libs/`. File `intent.bin` dihasilkan dari `to
 Source dan aset Job Mod menggunakan lisensi khusus **All Rights Reserved** pada file [LICENSE](LICENSE). Repositori publik berarti source dapat dibaca; itu **bukan** berarti proyek ini open-source atau bebas dimodifikasi, didistribusikan ulang, maupun dimasukkan ke modpack tanpa izin tertulis.
 
 Job Mod adalah proyek komunitas independen dan tidak berafiliasi dengan Mojang atau Microsoft.
+
+
+## Kontrak sewa
+
+Job bekerja dengan kontrak: harga bawaan **1 emerald untuk 1 hari Minecraft** (24.000 ticks). Kontrak dapat diperpanjang hingga batas bawaan 7 hari. Tanpa kontrak aktif, Job tetap bisa diajak bicara, tetapi tidak mengikuti, menerima pekerjaan, atau membuka ransel. Saat kontrak berakhir, Job berpamitan, mengembalikan barang, lalu pergi.
+
+Peluang kemunculan dibuat acak ketika konfigurasi server pertama kali dibuat. Nilainya disimpan di `config/job_mod/config.json` dan tidak dikirim ke GUI pemain.
+
+Lihat [docs/CONTRACT_AND_LICENSE.md](docs/CONTRACT_AND_LICENSE.md) untuk pengaturan sewa dan lisensi Ed25519. Private signing key tidak boleh dimasukkan ke repositori. Build tanpa public key adalah development build; mekanisme offline tidak dapat menjamin source publik mustahil disalin.

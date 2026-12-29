@@ -1,6 +1,7 @@
 package com.jobmod.mod;
 
 import com.jobmod.core.CharacterId;
+import com.jobmod.core.HireContract;
 import com.jobmod.core.Personality;
 import com.jobmod.core.Safety;
 import net.minecraft.block.Block;
@@ -14,6 +15,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.item.FoodComponent;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.sound.SoundEvents;
@@ -67,6 +69,11 @@ public class CompanionEntity extends PathAwareEntity {
     private Mode mode = Mode.WANDER;
     private UUID owner;
     private String ownerName = "";
+    private long hireExpiresAt;
+    private long lastHireTransactionTick = -1_000L;
+    private boolean leaving;
+    private int leaveTicksRemaining;
+    private UUID worldIdentity;
     private String note = "";
     private int combatTicks;
     long lastTotemTick = -100_000;
@@ -77,7 +84,7 @@ public class CompanionEntity extends PathAwareEntity {
     private float exhaustion;
     boolean useBow;
 
-    public static final int IDLE = 0, WORKING = 1, RESTING = 2, WAVING = 3;
+    public static final int IDLE = 0, WORKING = 1, RESTING = 2, WAVING = 3, DEPARTING = 4;
     private static final TrackedData<Integer> ANIM =
             DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final ChunkTicketType<ChunkPos> TICKET =
@@ -132,7 +139,28 @@ public class CompanionEntity extends PathAwareEntity {
         super.mobTick();
         if (!(getWorld() instanceof ServerWorld world) || Services.registry() == null) return;
         if (!Services.registry().claim(this)) { discard(); return; }
+        if (!Services.isOperational()) {
+            if (mode != Mode.STAY) setMode(Mode.STAY);
+            setTarget(null);
+            return;
+        }
         if (characterId() == CharacterId.TASKA && !Services.config().twinEnabled) { retire(world); return; }
+        if (leaving) {
+            if (leaveTicksRemaining % 8 == 0) {
+                world.spawnParticles(ParticleTypes.PORTAL, getX(), getY() + 1.0, getZ(), 10, 0.35, 0.55, 0.35, 0.08);
+            }
+            if (--leaveTicksRemaining <= 0) {
+                owner = null;
+                ownerName = "";
+                hireExpiresAt = 0;
+                discard();
+            }
+            return;
+        }
+        if (owner != null && hireExpiresAt > 0 && world.getTime() >= hireExpiresAt) {
+            beginDeparture(world);
+            return;
+        }
         if (waveTicks > 0) waveTicks--;
         if (age % 10 == 0) animate(world);
         if (age % 20 == 0) { greet(world); nameplate(); leadHorse(world); }
@@ -163,7 +191,7 @@ public class CompanionEntity extends PathAwareEntity {
                 && camp.isWithinDistance(getBlockPos(), 5) && getNavigation().isIdle();
     }
     private void greet(ServerWorld world) {
-        PlayerEntity player = owner == null ? null : world.getPlayerByUuid(owner);
+        PlayerEntity player = !hasActiveHire() || owner == null ? null : world.getPlayerByUuid(owner);
         if (player == null || squaredDistanceTo(player) > 256) return;
         long now = world.getTime();
         if (squaredDistanceTo(player) <= 36) {
@@ -179,7 +207,7 @@ public class CompanionEntity extends PathAwareEntity {
     private void nameplate() {
         Task task = currentTask();
         String text = characterId().displayName + (task == null ? "" : " | " + task.describe() + " " + task.progress())
-                + (animation() == RESTING ? " | istirahat" : "");
+                + (animation() == RESTING ? " | istirahat" : leaving ? " | pamit" : "");
         if (getCustomName() == null || !getCustomName().getString().equals(text)) setCustomName(Text.literal(text));
     }
 
@@ -209,7 +237,7 @@ public class CompanionEntity extends PathAwareEntity {
     void adopt(UUID id) { horse = id; }
 
     private void leadHorse(ServerWorld world) {
-        if (horse == null || !(world.getEntity(horse) instanceof AbstractHorseEntity h) || !h.isAlive()
+        if (!hasActiveHire() || horse == null || !(world.getEntity(horse) instanceof AbstractHorseEntity h) || !h.isAlive()
                 || h.hasPassengers() || h.isLeashed() || mode == Mode.STAY) return;
         double d = squaredDistanceTo(h);
         if (d > 1600 && isOnGround()) h.requestTeleport(getX(), getY(), getZ());
@@ -245,7 +273,7 @@ public class CompanionEntity extends PathAwareEntity {
         wear(EquipmentSlot.OFFHAND, fight && has(Items.SHIELD) ? Items.SHIELD : Items.AIR);
     }
     private void defendOwner(ServerWorld world) {
-        if (owner == null || getTarget() != null) return;
+        if (!hasActiveHire() || owner == null || getTarget() != null) return;
         PlayerEntity player = world.getPlayerByUuid(owner);
         if (player == null || squaredDistanceTo(player) > 576) return;
         LivingEntity attacker = player.getAttacker();
@@ -342,8 +370,55 @@ public class CompanionEntity extends PathAwareEntity {
     public String note() { return note; }
     public UUID owner() { return owner; }
     public String ownerName() { return ownerName; }
-    public boolean isOwner(PlayerEntity player) { return player.getUuid().equals(owner); }
-    public void setOwner(PlayerEntity player) { owner = player.getUuid(); ownerName = player.getGameProfile().getName(); }
+    public long hireExpiresAt() { return hireExpiresAt; }
+    public boolean isLeaving() { return leaving; }
+    public boolean hasActiveHire() {
+        return !leaving && HireContract.active(owner, hireExpiresAt, getWorld().getTime());
+    }
+    public long hireTicksRemaining() {
+        return hasActiveHire() ? Math.max(0, hireExpiresAt - getWorld().getTime()) : 0;
+    }
+    public boolean isOwner(PlayerEntity player) {
+        return player != null && hasActiveHire() && player.getUuid().equals(owner);
+    }
+    boolean canTransactHire(long now) { return !leaving && now - lastHireTransactionTick >= 10; }
+    void markHireTransaction(long now) { lastHireTransactionTick = now; }
+    void startHire(PlayerEntity player, long expiry) {
+        owner = player.getUuid();
+        ownerName = player.getGameProfile().getName();
+        hireExpiresAt = expiry;
+        leaving = false;
+        leaveTicksRemaining = 0;
+        setMode(Mode.FOLLOW);
+    }
+    void extendHire(long expiry) { hireExpiresAt = expiry; }
+    boolean bindWorldIdentity(UUID identity) {
+        if (worldIdentity == null) {
+            worldIdentity = identity;
+            return true;
+        }
+        return worldIdentity.equals(identity);
+    }
+    private void beginDeparture(ServerWorld world) {
+        if (leaving) return;
+        leaving = true;
+        leaveTicksRemaining = 60;
+        setTarget(null);
+        clearTasks();
+        mode = Mode.STAY;
+        getNavigation().stop();
+        dataTracker.set(ANIM, DEPARTING);
+        say("Masa sewaku sudah selesai. Terima kasih, aku pamit dulu.");
+        ServerPlayerEntity player = owner == null ? null : world.getServer().getPlayerManager().getPlayer(owner);
+        for (int i = 0; i < backpack.size(); i++) {
+            ItemStack stack = backpack.removeStack(i);
+            if (stack.isEmpty()) continue;
+            if (player != null) player.getInventory().offerOrDrop(stack);
+            else dropStack(stack);
+        }
+        if (player != null) player.sendMessage(Text.literal(characterId().displayName + " berpamitan karena kontrak sewanya berakhir."), true);
+        world.spawnParticles(ParticleTypes.PORTAL, getX(), getY() + 1.0, getZ(), 18, 0.45, 0.7, 0.45, 0.08);
+    }
     public SimpleInventory backpack() { return backpack; }
     public int usedSlots() {
         int used = 0;
@@ -408,6 +483,10 @@ public class CompanionEntity extends PathAwareEntity {
         nbt.putString("Mode", mode.name());
         if (owner != null) nbt.putUuid("JobOwner", owner);
         nbt.putString("JobOwnerName", ownerName);
+        if (hireExpiresAt > 0) nbt.putLong("HireExpiresAt", hireExpiresAt);
+        nbt.putBoolean("Leaving", leaving);
+        nbt.putInt("LeaveTicksRemaining", leaveTicksRemaining);
+        if (worldIdentity != null) nbt.putUuid("JobWorldIdentity", worldIdentity);
         NbtList list = new NbtList();
         for (int i = 0; i < backpack.size(); i++) {
             ItemStack stack = backpack.getStack(i);
@@ -439,6 +518,17 @@ public class CompanionEntity extends PathAwareEntity {
         catch (IllegalArgumentException e) { mode = Mode.WANDER; }
         if (nbt.containsUuid("JobOwner")) owner = nbt.getUuid("JobOwner");
         ownerName = nbt.getString("JobOwnerName");
+        if (nbt.contains("HireExpiresAt")) hireExpiresAt = nbt.getLong("HireExpiresAt");
+        else {
+            // Save lama tidak memiliki kontrak: kepemilikan lama tidak menjadi akses gratis.
+            owner = null;
+            ownerName = "";
+            hireExpiresAt = 0;
+            mode = Mode.WANDER;
+        }
+        leaving = nbt.getBoolean("Leaving");
+        leaveTicksRemaining = Math.max(0, Math.min(60, nbt.getInt("LeaveTicksRemaining")));
+        worldIdentity = nbt.containsUuid("JobWorldIdentity") ? nbt.getUuid("JobWorldIdentity") : null;
         if (nbt.contains("JobHunger")) hunger = nbt.getInt("JobHunger");
         tasks.clear();
         NbtList queue = nbt.getList("Tasks", NbtElement.COMPOUND_TYPE);
@@ -467,13 +557,13 @@ public class CompanionEntity extends PathAwareEntity {
         FollowOwnerGoal() { setControls(EnumSet.of(Control.MOVE)); }
         @Override
         public boolean canStart() {
-            if (mode != Mode.FOLLOW || owner == null || !tasks.isEmpty()) return false;
+            if (!hasActiveHire() || mode != Mode.FOLLOW || owner == null || !tasks.isEmpty()) return false;
             player = getWorld().getPlayerByUuid(owner);
             return player != null && !player.isSpectator() && squaredDistanceTo(player) > 16;
         }
         @Override
         public boolean shouldContinue() {
-            return mode == Mode.FOLLOW && tasks.isEmpty() && player.isAlive()
+            return hasActiveHire() && mode == Mode.FOLLOW && tasks.isEmpty() && player.isAlive()
                     && player.getWorld() == getWorld() && squaredDistanceTo(player) > 9;
         }
         @Override

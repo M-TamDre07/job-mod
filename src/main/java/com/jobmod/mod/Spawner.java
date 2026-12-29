@@ -46,6 +46,10 @@ public final class Spawner {
 
     private static int summon(CommandContext<ServerCommandSource> ctx, CharacterId id) throws CommandSyntaxException {
         ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+        if (!Services.isOperational()) {
+            ctx.getSource().sendFeedback(() -> Text.literal("Job Mod tidak aktif: lisensi server belum valid."), false);
+            return 0;
+        }
         if (id == CharacterId.TASKA && !Services.config().twinEnabled) {
             ctx.getSource().sendFeedback(() -> Text.literal("Taska nonaktif (twin_enabled=false di config.json)."), false);
             return 0;
@@ -58,7 +62,8 @@ public final class Spawner {
     }
 
     private static void tick(MinecraftServer server) {
-        if (!Services.config().naturalSpawn || Services.registry() == null || server.getTicks() < nextAttempt) return;
+        if (!Services.isOperational() || !Services.config().naturalSpawn || Services.registry() == null
+                || server.getTicks() < nextAttempt) return;
         nextAttempt = server.getTicks() + Services.config().spawnCooldownSeconds * 20;
         List<ServerPlayerEntity> players = server.getPlayerManager().getPlayerList();
         if (players.isEmpty()) return;

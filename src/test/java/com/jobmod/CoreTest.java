@@ -23,9 +23,15 @@ class CoreTest {
         assertEquals(0.75, rate(DimensionKind.NETHER, OverworldZone.WILDERNESS, EncounterType.NONE), 0.01);
         assertEquals(0.90, rate(DimensionKind.THE_END, OverworldZone.WILDERNESS, EncounterType.NONE), 0.01);
     }
-    @Test void configNeverExceedsHundredPercent() {
-        var c = new ModConfig(); c.adjust("single", 60);
-        assertEquals(100, c.overworldSingle); assertEquals(0, c.villagePair);
+    @Test void serverSpawnProbabilitiesAreClampedWithoutClientControls() {
+        var c = new ModConfig();
+        c.overworldSingle = 130;
+        c.villagePair = 90;
+        c.clamp();
+        assertEquals(100, c.overworldSingle);
+        assertEquals(0, c.villagePair);
+        assertTrue(c.hireCostEmeralds >= 1);
+        assertTrue(c.hireDurationDays >= 1);
     }
     @Test void databasePersistsSkillsMemoryAndTrust() throws Exception {
         Path file = dir.resolve("m.db"); UUID player = UUID.randomUUID();

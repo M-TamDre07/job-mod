@@ -63,11 +63,15 @@ public final class ServerNet {
         return c.isAlive() && c.getWorld() == player.getWorld() && c.squaredDistanceTo(player) <= 64;
     }
     private static void handle(ServerPlayerEntity player, CharacterId id, String action, String arg) {
+        if (!Services.isOperational() && !action.equals("sync")) {
+            sendSnapshot(player, id, false, "Job Mod tidak aktif: lisensi server belum valid.");
+            return;
+        }
         switch (action) {
             case "sync" -> sendSnapshot(player, id, arg.equals("open"), "");
             case "chat" -> Brain.say(player, id, arg);
             case "config" -> configure(player, id, arg);
-            case "mode", "come", "backpack", "trade" -> companionAction(player, id, action, arg);
+            case "mode", "come", "backpack", "trade", "hire" -> companionAction(player, id, action, arg);
             default -> { }
         }
     }
@@ -92,6 +96,10 @@ public final class ServerNet {
         }
         if ("HOSTILE".equals(Services.relation(player).state)) {
             sendSnapshot(player, id, false, id.displayName + " sedang tidak percaya padamu.");
+            return;
+        }
+        if (action.equals("hire")) {
+            sendSnapshot(player, id, true, HireService.hire(c, player));
             return;
         }
         if (action.equals("trade")) { sendSnapshot(player, id, false, trade(c, player, arg)); return; }
@@ -168,6 +176,10 @@ public final class ServerNet {
         }
         if (c != null) {
             out.loaded = true; out.mine = c.isOwner(player); out.near = near(c, player); out.combat = c.inCombat();
+            out.hired = c.hasActiveHire(); out.leaving = c.isLeaving();
+            out.hireTicksRemaining = c.hireTicksRemaining();
+            out.hireCostEmeralds = Services.config().hireCostEmeralds;
+            out.hireDurationDays = Services.config().hireDurationDays;
             out.owner = c.ownerName(); out.mode = c.mode().name(); out.note = c.note();
             out.health = c.getHealth(); out.maxHealth = c.getMaxHealth();
             out.dimension = c.getWorld().getRegistryKey().getValue().getPath();
@@ -182,10 +194,10 @@ public final class ServerNet {
         }
         s.chat = Brain.history(player, id);
         s.llmBusy = Brain.busy(player, id);
-        s.llmEnabled = !"off".equals(Services.config().llmProvider);
+        s.llmEnabled = Services.isOperational() && !"off".equals(Services.config().llmProvider);
         s.twin = Services.config().twinEnabled;
         s.offers = Trades.offersFor(s.relation.state);
-        s.config = canConfigure(player) ? Services.config() : null;
+        s.config = canConfigure(player) ? Services.clientConfig() : null;
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeString(GSON.toJson(s), MAX_JSON);
         ServerPlayNetworking.send(player, SNAPSHOT, buf);

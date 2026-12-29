@@ -29,7 +29,11 @@ dependencies {
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
+def jobmodLicensePublicKey = (findProperty("jobmod_license_public_key")
+        ?: System.getenv("JOBMOD_LICENSE_PUBLIC_KEY") ?: "").toString().trim()
+
 processResources {
+    inputs.property "jobmod_license_public_key", jobmodLicensePublicKey
     inputs.property "version", project.version
     inputs.property "minecraft_version", project.minecraft_version
     inputs.property "loader_version", project.loader_version
@@ -39,6 +43,9 @@ processResources {
             "minecraft_version": project.minecraft_version,
             "loader_version": project.loader_version
         )
+    }
+    filesMatching("job_mod/license_public_key.txt") {
+        expand("jobmod_license_public_key": jobmodLicensePublicKey)
     }
 }
 
