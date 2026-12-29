@@ -1,5 +1,7 @@
 package com.jobmod;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.jobmod.core.LlmProtocol;
 import com.jobmod.core.OnlineKnowledge;
 import org.junit.jupiter.api.Test;
@@ -48,5 +50,22 @@ class OnlineKnowledgeTest {
         assertEquals("https://openrouter.ai/api/v1/chat/completions", request.uri().toString());
         assertEquals("Bearer sample-server-key", request.headers().firstValue("Authorization").orElseThrow());
         assertEquals("Job Mod", request.headers().firstValue("X-Title").orElseThrow());
+    }
+
+    @Test
+    void openRouterParsesOpenAiCompatibleChatCompletion() {
+        JsonObject message = new JsonObject();
+        message.addProperty("content", "{\"say\":\"Halo, Job!\",\"actions\":[]}");
+        JsonObject choice = new JsonObject();
+        choice.add("message", message);
+        JsonArray choices = new JsonArray();
+        choices.add(choice);
+        JsonObject response = new JsonObject();
+        response.add("choices", choices);
+
+        String content = LlmProtocol.text(LlmProtocol.Provider.OPENROUTER, response.toString());
+        LlmProtocol.Reply reply = LlmProtocol.reply(content);
+        assertEquals("Halo, Job!", reply.say());
+        assertTrue(reply.orders().isEmpty());
     }
 }

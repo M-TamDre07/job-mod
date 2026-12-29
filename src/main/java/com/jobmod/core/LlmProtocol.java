@@ -223,7 +223,7 @@ public final class LlmProtocol {
         JsonObject o = JsonParser.parseString(body).getAsJsonObject();
         return switch (p) {
             case OLLAMA -> o.getAsJsonObject("message").get("content").getAsString();
-            case OPENAI -> o.getAsJsonArray("choices").get(0).getAsJsonObject().getAsJsonObject("message")
+            case OPENAI, OPENROUTER -> o.getAsJsonArray("choices").get(0).getAsJsonObject().getAsJsonObject("message")
                     .get("content").getAsString();
             case GEMINI -> join(o.getAsJsonArray("candidates").get(0).getAsJsonObject().getAsJsonObject("content")
                     .getAsJsonArray("parts"));
