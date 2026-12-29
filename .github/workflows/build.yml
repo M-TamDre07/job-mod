@@ -87,6 +87,7 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             dist/*.jar
+            dist/*.zip
             dist/SHA256SUMS.txt
             dist/README.md
             dist/CHANGELOG.md

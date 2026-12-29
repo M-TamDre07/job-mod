@@ -19,6 +19,13 @@
 
 Jangan memasang file dari mirror tidak resmi. Cocokkan SHA-256 file dengan `SHA256SUMS.txt` yang disediakan pada setiap rilis.
 
+## Resource pack
+Setiap rilis menyediakan dua resource pack tekstur yang terpisah:
+- `Job-Mod-Textures-Minecraft-1.20.1.zip` untuk resource pack format 15.
+- `Job-Mod-Textures-Minecraft-1.21.3.zip` untuk resource pack format 42.
+
+Pilih hanya paket yang sesuai dengan versi Minecraft yang digunakan. Salin ZIP langsung ke folder `resourcepacks` (tidak perlu diekstrak), lalu aktifkan melalui Options > Resource Packs. Paket ini hanya mengubah tekstur milik namespace Job Mod; mod Fabric tetap diperlukan agar entitas Job dan Taska dapat muncul. Detail ada di [docs/RESOURCE_PACKS.md](docs/RESOURCE_PACKS.md).
+
 ## Fitur
 
 - Satu pendamping utama bernama **Job**.

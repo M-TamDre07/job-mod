@@ -33,9 +33,11 @@ if [[ -n "$SOURCE_JAR" ]]; then
 fi
 
 cp README.md CHANGELOG.md LICENSE dist/
+python3 tools/package_resourcepacks.py --output dist
+
 (
   cd dist
-  sha256sum ./*.jar > SHA256SUMS.txt
+  sha256sum ./*.jar ./*.zip > SHA256SUMS.txt
 )
 
 echo "Paket berhasil disiapkan:"
