@@ -78,8 +78,8 @@ public final class OnlineKnowledge {
 
         CompletableFuture<List<String>> future = HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString())
                 .thenApply(response -> response.statusCode() == 200
-                        ? parseResponse(response.body(), minecraft) : List.of())
-                .exceptionally(error -> List.of());
+                        ? parseResponse(response.body(), minecraft) : List.<String>of())
+                .exceptionally(error -> List.<String>of());
 
         IN_FLIGHT.put(key, future);
         future.whenComplete((lines, error) -> {

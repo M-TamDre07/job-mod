@@ -109,10 +109,10 @@ final class Brain {
         String situation = Senses.scan(c, player).describe();
         List<String> recent = history(player, id);
         String user = String.join("\n", recent.subList(Math.max(0, recent.size() - 6), recent.size()));
-        String custom = id == CharacterId.JOB ? Services.config().customPromptJob : Services.config().customPromptTaska;
-        custom += c.hasActiveHire()
+        String baseCustom = id == CharacterId.JOB ? Services.config().customPromptJob : Services.config().customPromptTaska;
+        String custom = baseCustom + (c.hasActiveHire()
                 ? "\nKontrak sewa AKTIF. Kamu boleh menjalankan perintah yang sah dari pemain pemilik kontrak."
-                : "\nKontrak sewa TIDAK AKTIF. Kamu hanya boleh mengobrol dan menjawab informasi. Jangan berjanji mengikuti pemain, membantu pekerjaan, membuka ransel, atau melakukan aksi apa pun. Sampaikan bahwa pemain perlu menyewa dengan emerald.";
+                : "\nKontrak sewa TIDAK AKTIF. Kamu hanya boleh mengobrol dan menjawab informasi. Jangan berjanji mengikuti pemain, membantu pekerjaan, membuka ransel, atau melakukan aksi apa pun. Sampaikan bahwa pemain perlu menyewa dengan emerald.");
         CompletableFuture<List<String>> publicSources = Services.config().onlineKnowledgeEnabled
                 && Knowledge.isQuestion(text) ? OnlineKnowledge.search(text)
                 : CompletableFuture.completedFuture(List.of());
