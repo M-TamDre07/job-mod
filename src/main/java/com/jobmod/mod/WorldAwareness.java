@@ -3,7 +3,7 @@ package com.jobmod.mod;
 import com.jobmod.core.MinecraftEntityKnowledge;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.Registries;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 
@@ -22,7 +22,7 @@ final class WorldAwareness {
     static void tick(CompanionEntity companion, ServerWorld world) {
         if (companion.age % 40 != 0 || !companion.hasActiveHire() || companion.inCombat()
                 || companion.owner() == null) return;
-        ServerPlayerEntity owner = world.getPlayerByUuid(companion.owner());
+        PlayerEntity owner = world.getPlayerByUuid(companion.owner());
         if (owner == null || companion.squaredDistanceTo(owner) > 24 * 24) return;
 
         List<MobEntity> nearby = world.getEntitiesByClass(MobEntity.class,
