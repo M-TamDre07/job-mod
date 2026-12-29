@@ -131,7 +131,8 @@ public final class ServerNet {
             @Override public void writeScreenOpeningData(ServerPlayerEntity p, PacketByteBuf buf) { }
             @Override public Text getDisplayName() { return Text.literal("Ransel " + c.characterId().displayName); }
             @Override public ScreenHandler createMenu(int syncId, PlayerInventory inventory, PlayerEntity p) {
-                return new BackpackScreenHandler(syncId, inventory, c.backpack(), who -> near(c, who));
+                return new BackpackScreenHandler(syncId, inventory, c.backpack(),
+                        who -> c.isOwner(who) && near(c, who));
             }
         });
     }
