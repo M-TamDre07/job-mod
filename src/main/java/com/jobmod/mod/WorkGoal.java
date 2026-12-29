@@ -73,7 +73,7 @@ final class WorkGoal extends Goal {
     }
     @Override
     public boolean shouldContinue() {
-        if (self.mode() != job || self.inCombat() || self.hasTasks() || elapsed > 200) return false;
+        if (!self.hasActiveHire() || self.mode() != job || self.inCombat() || self.hasTasks() || elapsed > 200) return false;
         if (job == CompanionEntity.Mode.COLLECT) return item != null && item.isAlive();
         return target != null && self.getWorld() instanceof ServerWorld world && wanted(world, target);
     }

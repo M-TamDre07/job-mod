@@ -128,14 +128,8 @@ public class CompanionScreen extends Screen {
             case 6 -> {
                 if (s.config == null) return;
                 String[] keys = {"hirecost", "hiredays", "hiremax"};
-                String[] labels = {
-                        "Harga: " + s.config.hireCostEmeralds + " emerald",
-                        "Durasi: " + s.config.hireDurationDays + " hari",
-                        "Batas: " + s.config.maxHireDays + " hari"
-                };
                 for (int i = 0; i < keys.length; i++) {
                     final String key = keys[i];
-                    button(labels[i], cx, cy + i * 22, cw - 44, 18, true, () -> {});
                     button("-", cx + cw - 40, cy + i * 22, 18, 16, true,
                             () -> JobModClient.send("config", key + ":-1"));
                     button("+", cx + cw - 20, cy + i * 22, 18, 16, true,
