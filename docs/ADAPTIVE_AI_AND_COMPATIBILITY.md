@@ -40,3 +40,6 @@ The entity index and nearby-world context are supplied to the language model as 
 ## Size target
 
 A 35 MB JAR is not a technical requirement. Shipping more vanilla assets mostly duplicates content already present in the Minecraft client and does not make the AI smarter. Prefer compact JSON metadata and opt-in extensions; bundle custom textures only when Job Mod owns or is licensed to redistribute them.
+
+
+Texture packs are generated separately for the uploaded Minecraft targets; see [RESOURCE_PACKS.md](RESOURCE_PACKS.md). A texture pack is not a substitute for a compatible Fabric mod build.
