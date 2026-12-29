@@ -21,6 +21,7 @@ public final class MinecraftEntityKnowledge {
         public String repository;
         public String ref;
         public List<String> paths = List.of();
+        public List<String> gameplayReferences = List.of();
         public String purpose;
     }
     public static final class Profile {
@@ -59,6 +60,7 @@ public final class MinecraftEntityKnowledge {
 
     public static int size() { return BY_ID.size(); }
     public static String datasetVersion() { return DATASET.datasetVersion == null ? "unknown" : DATASET.datasetVersion; }
+    public static Source datasetSource() { return DATASET.source == null ? new Source() : DATASET.source; }
     public static Optional<Profile> find(String registryId) { return Optional.ofNullable(BY_ID.get(registryId)); }
     public static Collection<Profile> profiles() { return BY_ID.values(); }
 
