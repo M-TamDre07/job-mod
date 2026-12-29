@@ -95,6 +95,8 @@ public class CompanionEntity extends PathAwareEntity {
     private UUID horse;
     private int waveTicks;
     private long lastSawOwner = -100_000;
+    private long lastSocialTick = -1_000_000;
+    private String lastSocialKey = "";
 
     public CompanionEntity(EntityType<? extends CompanionEntity> type, World world) {
         super(type, world);
@@ -175,6 +177,7 @@ public class CompanionEntity extends PathAwareEntity {
         if (waveTicks > 0) waveTicks--;
         if (age % 10 == 0) animate(world);
         if (age % 20 == 0) { greet(world); nameplate(); leadHorse(world); }
+        WorldAwareness.tick(this, world);
         if (age % 40 == 0 && (hasTasks() || camp != null)) {
             ChunkPos chunk = new ChunkPos(getBlockPos());
             world.getChunkManager().addTicket(TICKET, chunk, 2, chunk);
@@ -365,6 +368,13 @@ public class CompanionEntity extends PathAwareEntity {
     }
     void finish(Task task) { tasks.remove(task); }
     void clearTasks() { tasks.clear(); holding = Items.AIR; }
+    boolean markSocialNotice(String key, long now, long cooldown) {
+        if (now - lastSocialTick < 100) return false;
+        if (key.equals(lastSocialKey) && now - lastSocialTick < cooldown) return false;
+        lastSocialKey = key;
+        lastSocialTick = now;
+        return true;
+    }
     void say(String text) {
         if (owner == null || getServer() == null) return;
         ServerPlayerEntity player = getServer().getPlayerManager().getPlayer(owner);

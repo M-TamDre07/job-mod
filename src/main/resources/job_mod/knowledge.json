@@ -42,4 +42,9 @@
  {"keys":"villager,penduduk|dagang,cara,trade","answer":"Penduduk desa berdagang sesuai pekerjaannya; taruh blok pekerjaan di dekat yang menganggur."},
  {"keys":"malam,pertama,awal|tips,cara,selamat,mulai","answer":"Malam pertama: kumpulkan kayu, buat alat, cari batubara untuk obor, lalu buat kasur atau tempat tertutup."},
  {"keys":"bisa apa,kemampuan,keahlian,fitur|kamu,job","answer":"Aku bisa ikut, menebang, menambang, menggali terowongan, memancing, bertani, merakit, melebur, berkemah, menjinakkan kuda, bertarung, dan mengingat tempat."}
+
+ ,{"keys":"villager,penduduk,penduduk desa,warga desa|profesi,kerja,workstation,dagang,trade","answer":"Penduduk desa memiliki profesi yang berkaitan dengan blok tempat kerja dan dapat berdagang. Dekati dengan sopan; Job tidak membuka perdagangan atau mengambil barang tanpa perintah pemain."}
+ ,{"keys":"iron golem,golem besi,golem|desa,jaga,pelindung,interaksi","answer":"Golem besi adalah pelindung desa. Beri ruang dan jangan menghalangi jalurnya. Job akan mengamati dan menjaga jarak, bukan memprovokasi atau mengubah perilakunya."}
+ ,{"keys":"wandering trader,pedagang keliling,pedagang|dagang,trade","answer":"Pedagang keliling menawarkan perdagangan terbatas. Aku bisa memberi tahu keberadaannya, tetapi kamu yang memulai transaksi."}
+ ,{"keys":"allay,andaru|ambil,barang,items,beri","answer":"Allay dapat mengumpulkan benda yang cocok dengan benda yang diberikan kepadanya. Jangan mengambil alih tugas atau inventarisnya secara otomatis."}
 ]
