@@ -1,15 +1,20 @@
 package com.jobmod.mod;
 
 import com.jobmod.core.MinecraftEntityKnowledge;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -65,26 +70,84 @@ final class WorldAwareness {
         }
     }
 
-    /** Concise nearby-entity context passed to the AI; dynamic registry IDs support unknown modded mobs. */
+    /**
+     * Concise nearby context for the AI. Unknown modded entities, blocks, and
+     * inventory items are identified by runtime registry ID; optional adapters
+     * add descriptions without granting permission to mutate game state.
+     */
     static String describeNearby(CompanionEntity companion) {
+        List<String> context = new ArrayList<>();
         List<MobEntity> nearby = companion.getWorld().getEntitiesByClass(MobEntity.class,
                 companion.getBoundingBox().expand(10.0),
                 mob -> mob != companion && mob.isAlive());
         nearby.sort(Comparator.comparingDouble(companion::squaredDistanceTo));
-        List<String> lines = new ArrayList<>();
+
+        List<String> entities = new ArrayList<>();
         for (MobEntity mob : nearby.stream().limit(6).toList()) {
             String id = Registries.ENTITY_TYPE.getId(mob.getType()).toString();
-            String display = mob.getDisplayName().getString();
+            String display = mob.getDisplayName().getString().replaceAll("[\\p{Cntrl}]", "").trim();
+            if (display.length() > 48) display = display.substring(0, 48);
             Optional<MinecraftEntityKnowledge.Profile> profile = MinecraftEntityKnowledge.find(id);
             if (profile.isPresent()) {
-                lines.add(display + " [" + id + "]: " + profile.get().summary);
+                entities.add(display + " [" + id + "]: " + profile.get().summary);
             } else {
                 Optional<String> modInfo = ModCompatibility.describeEntity(mob);
-                lines.add(display + " [" + id + "]" + modInfo.map(value -> ": " + value)
+                entities.add(display + " [" + id + "]" + modInfo.map(value -> ": " + value)
                         .orElse(": entitas terdaftar dari game/mod lain; amati tanpa mengubah perilakunya."));
             }
         }
-        return lines.isEmpty() ? "" : "Entitas di sekitar: " + String.join(" | ", lines);
+        if (!entities.isEmpty()) context.add("Entitas di sekitar: " + String.join(" | ", entities));
+
+        String items = describeModdedInventory(companion);
+        if (!items.isEmpty()) context.add(items);
+
+        String blocks = describeModdedBlocks(companion);
+        if (!blocks.isEmpty()) context.add(blocks);
+
+        return String.join("\\n", context);
+    }
+
+    private static String describeModdedInventory(CompanionEntity companion) {
+        Map<String, String> items = new LinkedHashMap<>();
+        for (int i = 0; i < companion.backpack().size() && items.size() < 4; i++) {
+            ItemStack stack = companion.backpack().getStack(i);
+            if (stack.isEmpty()) continue;
+            Identifier id = Registries.ITEM.getId(stack.getItem());
+            if ("minecraft".equals(id.getNamespace()) || items.containsKey(id.toString())) continue;
+            String description = ModCompatibility.describeItem(stack).orElse(
+                    "item dari mod lain; identifikasi dari ID registry dan jangan gunakan atau konsumsi tanpa perintah pemain.");
+            items.put(id.toString(), stack.getCount() + "x " + id + ": " + description);
+        }
+        return items.isEmpty() ? "" : "Item modded di ransel Job: " + String.join(" | ", items.values());
+    }
+
+    private static String describeModdedBlocks(CompanionEntity companion) {
+        ServerWorld world = (ServerWorld) companion.getWorld();
+        BlockPos center = companion.getBlockPos();
+        Map<String, String> blocks = new LinkedHashMap<>();
+
+        // Small bounded scan. Check chunk-loaded state first so context gathering
+        // never forces a neighboring chunk to load.
+        for (int y = -1; y <= 2 && blocks.size() < 4; y++) {
+            for (int x = -4; x <= 4 && blocks.size() < 4; x++) {
+                for (int z = -4; z <= 4 && blocks.size() < 4; z++) {
+                    int blockX = center.getX() + x;
+                    int blockY = center.getY() + y;
+                    int blockZ = center.getZ() + z;
+                    if (!world.isChunkLoaded(blockX >> 4, blockZ >> 4)) continue;
+                    BlockPos pos = new BlockPos(blockX, blockY, blockZ);
+                    BlockState state = world.getBlockState(pos);
+                    if (state.isAir()) continue;
+                    Identifier id = Registries.BLOCK.getId(state.getBlock());
+                    if ("minecraft".equals(id.getNamespace()) || blocks.containsKey(id.toString())) continue;
+
+                    String description = ModCompatibility.describeBlock(state, world, pos).orElse(
+                            "blok dari mod lain; amati berdasarkan ID registry tanpa menempatkan, memecahkan, atau mengaktifkannya.");
+                    blocks.put(id.toString(), id + ": " + description);
+                }
+            }
+        }
+        return blocks.isEmpty() ? "" : "Blok modded di sekitar: " + String.join(" | ", blocks.values());
     }
 
     /** Local factual answer only when the current game registry actually contains the entity. */
