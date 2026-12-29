@@ -49,6 +49,8 @@ public final class CommandParser {
             return Order.of(Type.RECALL, t, 0);
         }
         if (find(t, "jangan (bergerak|ke mana|kemana)\\w*")) return Order.of(Type.STAY);
+        // Negasi umum tidak boleh berubah menjadi aksi positif (mis. "jangan tebang pohon").
+        if (find(t, "jangan|gak usah|ga usah|nggak usah|enggak usah|tidak usah")) return null;
         if (t.matches("^(cara|resep|berapa|gak usah|nggak usah|tidak usah|aku|saya|tadi|kemarin|apa|apakah|kenapa|gimana|bagaimana)\\b.*")
                 || find(t, "apa") || find(t, "gak|nggak|tidak")) return null;
         Matcher xyz = COORDS.matcher(t);
