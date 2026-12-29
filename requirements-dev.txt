@@ -1,0 +1,2 @@
+# Dipakai untuk menghasilkan model intent offline saat build.
+numpy==2.1.3

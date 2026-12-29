@@ -1,0 +1,47 @@
+name: Laporan bug
+description: Laporkan masalah yang dapat direproduksi.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Jangan lampirkan API key, rekaman suara, atau file dunia pribadi.
+  - type: input
+    id: mod_version
+    attributes:
+      label: Versi Job Mod
+      placeholder: 1.0.0-beta
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Minecraft / Fabric / Java
+      placeholder: Minecraft 1.20.1, Fabric Loader ..., Java 17
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Langkah reproduksi
+      description: Tuliskan langkah sekecil mungkin untuk memunculkan masalah.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Hasil yang diharapkan
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Hasil yang terjadi
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log yang sudah disanitasi
+      description: Hapus token, alamat, nama akun, dan data pribadi sebelum menempel log.

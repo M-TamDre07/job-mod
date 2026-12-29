@@ -1,0 +1,9 @@
+{
+  "entity.job_mod.job": "Job",
+  "entity.job_mod.taska": "Taska",
+  "key.job_mod.menu": "Buka menu Job Mod",
+  "category.job_mod": "Job Mod",
+  "key.job_mod.talk": "Bicara ke pendamping (tahan)",
+  "key.job_mod.hud": "Tampilkan/sembunyikan panel pendamping",
+  "key.job_mod.quick": "Perintah cepat"
+}

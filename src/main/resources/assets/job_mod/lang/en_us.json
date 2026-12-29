@@ -1,0 +1,9 @@
+{
+  "entity.job_mod.job": "Job",
+  "entity.job_mod.taska": "Taska",
+  "key.job_mod.menu": "Open Job Mod menu",
+  "category.job_mod": "Job Mod",
+  "key.job_mod.talk": "Talk to companion (hold)",
+  "key.job_mod.hud": "Show/hide companion panel",
+  "key.job_mod.quick": "Quick commands"
+}

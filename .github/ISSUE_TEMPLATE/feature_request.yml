@@ -1,0 +1,23 @@
+name: Usulan fitur
+description: Usulkan peningkatan Job Mod.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah atau kebutuhan
+      description: Apa yang ingin diperbaiki atau dicapai?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Usulan solusi
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatif dan dampak
+      description: Jelaskan alternatif atau dampak kompatibilitas bila diketahui.

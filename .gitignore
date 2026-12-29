@@ -1,0 +1,16 @@
+.gradle/
+build/
+dist/
+run/
+*.class
+*.log
+*.hprof
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+config/job_mod/secrets.json
+config/job_mod/voice.json
+config/job_mod/*.sqlite
+config/job_mod/*.db
+src/main/resources/job_mod/intent.bin

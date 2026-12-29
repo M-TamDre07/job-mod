@@ -1,0 +1,66 @@
+package com.jobmod.mod;
+
+import com.jobmod.core.CharacterId;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.PersistentState;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Satu Job dan satu Taska per dunia, beserta posisi terakhirnya. */
+public final class CompanionRegistry extends PersistentState {
+    public record Entry(UUID uuid, String dimension, BlockPos pos) {}
+
+    private final Map<CharacterId, Entry> entries = new EnumMap<>(CharacterId.class);
+
+    public static CompanionRegistry fromNbt(NbtCompound nbt) {
+        CompanionRegistry registry = new CompanionRegistry();
+        for (CharacterId id : CharacterId.values()) {
+            if (!nbt.contains(id.key())) continue;
+            NbtCompound e = nbt.getCompound(id.key());
+            registry.entries.put(id, new Entry(e.getUuid("uuid"), e.getString("dim"), BlockPos.fromLong(e.getLong("pos"))));
+        }
+        return registry;
+    }
+
+    @Override
+    public NbtCompound writeNbt(NbtCompound nbt) {
+        entries.forEach((id, entry) -> {
+            NbtCompound e = new NbtCompound();
+            e.putUuid("uuid", entry.uuid());
+            e.putString("dim", entry.dimension());
+            e.putLong("pos", entry.pos().asLong());
+            nbt.put(id.key(), e);
+        });
+        return nbt;
+    }
+
+    public Entry get(CharacterId id) { return entries.get(id); }
+
+    /** false jika identitas ini sudah dipegang entitas lain. */
+    public boolean claim(CompanionEntity entity) {
+        Entry entry = entries.get(entity.characterId());
+        if (entry == null) {
+            update(entity, (ServerWorld) entity.getWorld());
+            return true;
+        }
+        return entry.uuid().equals(entity.getUuid());
+    }
+
+    public void update(CompanionEntity entity, ServerWorld world) {
+        entries.put(entity.characterId(), new Entry(entity.getUuid(),
+                world.getRegistryKey().getValue().getPath(), entity.getBlockPos().toImmutable()));
+        markDirty();
+    }
+
+    public void release(CompanionEntity entity) {
+        Entry entry = entries.get(entity.characterId());
+        if (entry != null && entry.uuid().equals(entity.getUuid())) {
+            entries.remove(entity.characterId());
+            markDirty();
+        }
+    }
+}

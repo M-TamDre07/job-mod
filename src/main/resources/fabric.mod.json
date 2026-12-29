@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "license": "LicenseRef-All-Rights-Reserved",
+  "id": "job_mod",
+  "version": "${version}",
+  "name": "Job Mod",
+  "description": "Job, pendamping yang bekerja, berkemah, dan mengerti bahasa Indonesia sehari-hari.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.jobmod.mod.JobMod"],
+    "client": ["com.jobmod.client.JobModClient"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=17",
+    "fabric-api": "*"
+  },
+  "icon": "assets/job_mod/icon.png"
+}
