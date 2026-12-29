@@ -6,11 +6,33 @@
     "ref": "26.4.1",
     "paths": [
       "assets/minecraft/lang/id_id.json",
+      "assets/minecraft/lang/en_us.json",
       "assets/minecraft/textures/entity/_list.json",
       "assets/minecraft/textures/entity/villager/_list.json",
-      "assets/minecraft/textures/entity/iron_golem/_list.json"
+      "assets/minecraft/textures/entity/iron_golem/_list.json",
+      "assets/minecraft/textures/entity/armadillo/_list.json",
+      "assets/minecraft/textures/entity/bat/_list.json",
+      "assets/minecraft/textures/entity/cow/_list.json",
+      "assets/minecraft/textures/entity/bear/_list.json",
+      "assets/minecraft/textures/entity/rabbit/_list.json",
+      "assets/minecraft/textures/entity/strider/_list.json",
+      "assets/minecraft/textures/entity/squid/_list.json",
+      "assets/minecraft/textures/entity/tadpole/_list.json",
+      "assets/minecraft/textures/entity/nautilus/_list.json"
     ],
-    "purpose": "Reference index for entity registry identifiers and asset groups. Texture binaries and vanilla model files are not redistributed."
+    "purpose": "Curated index of entity registry identifiers, Indonesian/English translation keys, texture asset groups, and high-level gameplay notes. Asset paths come from the referenced extracted Minecraft asset tree; gameplay references are listed separately. Texture binaries and vanilla model files are not redistributed.",
+    "gameplayReferences": [
+      "https://minecraft.wiki/w/Armadillo",
+      "https://minecraft.wiki/w/Bat",
+      "https://minecraft.wiki/w/Mooshroom",
+      "https://minecraft.wiki/w/Polar_bear",
+      "https://minecraft.wiki/w/Rabbit",
+      "https://minecraft.wiki/w/Strider",
+      "https://minecraft.wiki/w/Squid",
+      "https://minecraft.wiki/w/Glow_Squid",
+      "https://minecraft.wiki/w/Tadpole",
+      "https://minecraft.wiki/w/Nautilus"
+    ]
   },
   "profiles": [
     {
@@ -339,6 +361,129 @@
         "ghast riang"
       ],
       "summary": "Katalog aset Minecraft 26.4.1 mencantumkan Happy Ghast sebagai entitas terpisah. Ketersediaannya tetap diperiksa terhadap registry versi game yang sedang berjalan."
+    },
+    {
+      "id": "minecraft:armadillo",
+      "textureGroup": "armadillo",
+      "translationKey": "entity.minecraft.armadillo",
+      "category": "passive_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "armadillo",
+        "armadilo",
+        "trenggiling"
+      ],
+      "summary": "Armadilo adalah mob pasif yang hidup di savana dan badlands. Ia dapat menggulung tubuh ketika merasa terancam; beri ruang dan jangan memaksakan interaksi."
+    },
+    {
+      "id": "minecraft:bat",
+      "textureGroup": "bat",
+      "translationKey": "entity.minecraft.bat",
+      "category": "ambient",
+      "socialPolicy": "observe",
+      "terms": [
+        "bat",
+        "kelelawar"
+      ],
+      "summary": "Kelelawar adalah mob ambient yang terbang di area gua dan dapat bergelantungan di bagian bawah blok ketika diam. Amati tanpa mengejarnya."
+    },
+    {
+      "id": "minecraft:mooshroom",
+      "textureGroup": "cow",
+      "translationKey": "entity.minecraft.mooshroom",
+      "category": "farm_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "mooshroom",
+        "sapi jamur"
+      ],
+      "summary": "Mooshroom adalah varian sapi yang muncul di bioma Mushroom Fields dan memiliki perilaku dasar mirip sapi. Biarkan pemain menentukan interaksi dengannya."
+    },
+    {
+      "id": "minecraft:polar_bear",
+      "textureGroup": "bear",
+      "translationKey": "entity.minecraft.polar_bear",
+      "category": "neutral_wild_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "polar bear",
+        "beruang kutub"
+      ],
+      "summary": "Beruang kutub hidup di bioma bersalju. Beruang dewasa umumnya netral, tetapi dapat menjadi agresif ketika anaknya berada dekat; jaga jarak dan jangan mengganggu kelompoknya."
+    },
+    {
+      "id": "minecraft:rabbit",
+      "textureGroup": "rabbit",
+      "translationKey": "entity.minecraft.rabbit",
+      "category": "passive_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "rabbit",
+        "kelinci"
+      ],
+      "summary": "Kelinci adalah mob pasif yang bergerak dengan melompat dan cenderung menjauh ketika pemain mendekat. Amati tanpa mengejar."
+    },
+    {
+      "id": "minecraft:strider",
+      "textureGroup": "strider",
+      "translationKey": "entity.minecraft.strider",
+      "category": "nether_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "strider",
+        "pengarung"
+      ],
+      "summary": "Pengarung adalah mob pasif dari Nether yang dapat berjalan di atas lava. Air dan hujan berbahaya baginya; biarkan pemain menangani pemindahan atau penunggangannya."
+    },
+    {
+      "id": "minecraft:squid",
+      "textureGroup": "squid",
+      "translationKey": "entity.minecraft.squid",
+      "category": "aquatic_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "squid",
+        "cumi-cumi",
+        "cumi cumi"
+      ],
+      "summary": "Cumi-cumi adalah mob air yang berenang bebas. Ia perlu tetap berada di air, jadi jangan memindahkannya ke daratan."
+    },
+    {
+      "id": "minecraft:glow_squid",
+      "textureGroup": "squid",
+      "translationKey": "entity.minecraft.glow_squid",
+      "category": "aquatic_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "glow squid",
+        "cumi-cumi sinar",
+        "cumi cumi sinar"
+      ],
+      "summary": "Cumi-cumi sinar adalah varian akuatik dengan tampilan bercahaya yang berenang di bawah air. Ia perlu tetap berada di air."
+    },
+    {
+      "id": "minecraft:tadpole",
+      "textureGroup": "tadpole",
+      "translationKey": "entity.minecraft.tadpole",
+      "category": "aquatic_young",
+      "socialPolicy": "observe",
+      "terms": [
+        "tadpole",
+        "kecebong",
+        "berudu"
+      ],
+      "summary": "Kecebong adalah tahap muda katak yang berenang di air dan tumbuh menjadi katak. Jaga agar tetap berada di habitat air."
+    },
+    {
+      "id": "minecraft:nautilus",
+      "textureGroup": "nautilus",
+      "translationKey": "entity.minecraft.nautilus",
+      "category": "aquatic_mount",
+      "socialPolicy": "observe",
+      "terms": [
+        "nautilus"
+      ],
+      "summary": "Nautilus adalah mob netral akuatik yang dapat dijinakkan, diberi pelana, dan ditunggangi di bawah air. Biarkan pemain memulai interaksi dan mengelola tunggangannya."
     }
   ]
 }
