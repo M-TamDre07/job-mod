@@ -9,7 +9,7 @@ class MinecraftEntityKnowledgeTest {
     @Test
     void loadsVersionedAssetCatalog() {
         assertEquals("26.4.1", MinecraftEntityKnowledge.datasetVersion());
-        assertTrue(MinecraftEntityKnowledge.size() >= 20);
+        assertTrue(MinecraftEntityKnowledge.size() >= 35);
     }
 
     @Test
@@ -36,6 +36,40 @@ class MinecraftEntityKnowledgeTest {
         assertEquals("minecraft:villager",
                 MinecraftEntityKnowledge.matchQuestion("VILLAGER")
                         .orElseThrow().id);
+    }
+
+    @Test
+    void datasetIncludesAdditionalPassiveAndAquaticProfiles() {
+        var armadillo = MinecraftEntityKnowledge.find("minecraft:armadillo").orElseThrow();
+        assertEquals("armadillo", armadillo.textureGroup);
+        assertEquals("entity.minecraft.armadillo", armadillo.translationKey);
+
+        var mooshroom = MinecraftEntityKnowledge.find("minecraft:mooshroom").orElseThrow();
+        assertEquals("cow", mooshroom.textureGroup);
+
+        var nautilus = MinecraftEntityKnowledge.find("minecraft:nautilus").orElseThrow();
+        assertEquals("nautilus", nautilus.textureGroup);
+
+        assertTrue(MinecraftEntityKnowledge.find("minecraft:glow_squid").isPresent());
+        assertTrue(MinecraftEntityKnowledge.find("minecraft:tadpole").isPresent());
+    }
+
+    @Test
+    void keywordMatchingFindsNewIndonesianAndEnglishEntityNames() {
+        assertEquals("minecraft:armadillo",
+                MinecraftEntityKnowledge.matchQuestion("armadilo itu hewan apa?").orElseThrow().id);
+        assertEquals("minecraft:nautilus",
+                MinecraftEntityKnowledge.matchQuestion("apa itu nautilus?").orElseThrow().id);
+        assertEquals("minecraft:mooshroom",
+                MinecraftEntityKnowledge.matchQuestion("jelaskan sapi jamur").orElseThrow().id);
+    }
+
+    @Test
+    void datasetRecordsAssetAndGameplayReferenceSources() {
+        var source = MinecraftEntityKnowledge.datasetSource();
+        assertTrue(source.paths.contains("assets/minecraft/lang/id_id.json"));
+        assertTrue(source.paths.contains("assets/minecraft/lang/en_us.json"));
+        assertTrue(source.gameplayReferences.size() >= 10);
     }
 
     @Test
