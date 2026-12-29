@@ -39,7 +39,7 @@ jobs:
         run: python tools/train_intent.py
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.8"
 
