@@ -130,3 +130,6 @@ Metadata entitas Minecraft, konteks mob sekitar, dan API adapter opsional untuk 
 
 
 Resource pack tekstur terpisah per versi Minecraft dijelaskan di [docs/RESOURCE_PACKS.md](docs/RESOURCE_PACKS.md). Paket tersebut tidak menggantikan JAR mod Fabric.
+
+
+Untuk pembuat mod lain, contoh integrasi adapter tersedia di [docs/COMPAT_ADAPTER_EXAMPLE.md](docs/COMPAT_ADAPTER_EXAMPLE.md). Integrasi khusus belum dibundel untuk mod pihak ketiga tertentu.

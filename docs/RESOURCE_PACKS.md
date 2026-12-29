@@ -15,6 +15,8 @@ The main mod JAR already contains the textures required to render Job and Taska.
 
 Use the ZIP matching the installed Minecraft version. Do not change the version metadata manually to force compatibility.
 
+**Current mod-JAR status:** only Minecraft 1.20.1 has a CI-built Job Mod JAR. The other ZIPs validate resource-pack metadata and file layout only; there is no compatible 1.21.3, 1.21.4, or 26.x Job Mod JAR yet. A texture pack without the matching mod cannot add Job or Taska to the game.
+
 ## Installation
 
 1. Download the exact-version Job Mod texture ZIP from the GitHub Release or CI package.
