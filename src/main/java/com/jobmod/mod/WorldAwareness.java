@@ -104,7 +104,7 @@ final class WorldAwareness {
         String blocks = describeModdedBlocks(companion);
         if (!blocks.isEmpty()) context.add(blocks);
 
-        return String.join("\\n", context);
+        return String.join("\n", context);
     }
 
     private static String describeModdedInventory(CompanionEntity companion) {
