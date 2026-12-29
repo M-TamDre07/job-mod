@@ -1,6 +1,6 @@
 # Optional compatibility adapter example
 
-Job Mod can discover third-party adapters through the Fabric entrypoint key `job_mod:compat`. This is a small Java interface for metadata about entities owned by another mod. It is not a generic hook into every feature of that mod.
+Job Mod discovers third-party adapters through the Fabric entrypoint key `job_mod:compat`. A provider can supply short, read-only descriptions for entities, items, and blocks registered by its own mod. It is an extension point, not automatic compatibility with every feature of another mod.
 
 ## Third-party mod metadata
 
@@ -27,8 +27,12 @@ The dependency version should be pinned to the Job Mod API version that the adap
 package com.examplemod.compat;
 
 import com.jobmod.api.compat.CompatProvider;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 import java.util.Optional;
 
@@ -40,23 +44,41 @@ public final class ExampleJobCompat implements CompatProvider {
 
     @Override
     public Optional<String> describeEntity(Entity entity) {
-        // Use only the mod's documented public registry/API.
-        String entityId = Registries.ENTITY_TYPE.getId(entity.getType()).toString();
+        String id = Registries.ENTITY_TYPE.getId(entity.getType()).toString();
+        if (id.equals("examplemod:example_creature")) {
+            return Optional.of("Makhluk Example Mod; amati tanpa mengubah AI atau targetnya.");
+        }
+        return Optional.empty();
+    }
 
-        if (entityId.equals("examplemod:example_creature")) {
-            return Optional.of("Makhluk dari Example Mod; amati dari jarak aman dan jangan ubah inventarisnya.");
+    @Override
+    public Optional<String> describeItem(ItemStack stack) {
+        String id = Registries.ITEM.getId(stack.getItem()).toString();
+        if (id.equals("examplemod:example_component")) {
+            return Optional.of("Komponen untuk perakitan mesin Example Mod.");
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<String> describeBlock(BlockState state, World world, BlockPos pos) {
+        String id = Registries.BLOCK.getId(state.getBlock()).toString();
+        if (id.equals("examplemod:example_machine")) {
+            return Optional.of("Mesin Example Mod; jangan aktifkan atau ubah tanpa perintah pemain.");
         }
         return Optional.empty();
     }
 }
 ```
 
-Replace the example namespace and entity ID with values that actually exist in the target mod. Do not rely on internal class names, access private fields, or mutate another mod's entity goals, inventory, ownership, or target.
+Replace the example namespace and registry IDs with values that actually exist in the target mod. Use only the mod's documented public API. The callbacks should only read metadata and return a short description; they must not mutate the entity, item stack, block state, block entity, inventory, goals, target, ownership, or trade state.
 
-## What the adapter currently supports
+## What Job Mod currently does with the adapter
 
-- A mod can provide a short descriptive string for an entity in its own namespace.
-- Job Mod sanitizes control characters, normalizes whitespace, truncates the description, and marks external metadata as untrusted context for the language model.
-- If no adapter exists, Job Mod falls back to the entity's live registry ID and display name.
+- Entity descriptions enrich the nearby-mob context.
+- Item descriptions enrich the context for modded items inside Job's own backpack.
+- Block descriptions enrich a bounded scan of nearby modded block types. The scan checks that a chunk is already loaded and does not force-load neighboring chunks.
+- Adapter output is normalized, control characters are removed, and the text is capped at 240 characters before it is passed to the language model.
+- If an adapter is absent or returns no description, Job Mod falls back to the live registry ID and a generic observation.
 
-It does **not** currently integrate block inventories, item registries, recipes, machine control, modded quest systems, or the AI logic of the other mod. Each such capability needs a separately designed and tested adapter contract. There are no bundled adapters for specific third-party mods in this release.
+This does **not** integrate custom block inventories, recipes, machine controls, quest systems, or another mod's AI. Those capabilities require separate, documented adapter contracts and dedicated tests. There are no bundled adapters for specific third-party mods in this development branch.
