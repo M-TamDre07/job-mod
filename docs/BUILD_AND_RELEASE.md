@@ -23,3 +23,10 @@ Setelah build dan tes berhasil serta pengujian game dilakukan:
 4. Buat tag versi, misalnya `v1.0.0-beta.1`, lalu push tag tersebut.
 
 Workflow menunggu job verifikasi lulus sebelum menerbitkan release. Tag dengan tanda hubung diterbitkan sebagai pre-release.
+
+
+## Publikasi versi beta
+
+Workflow verifikasi juga mendukung branch rilis bernama `v*`. Untuk menerbitkan beta pertama, branch `v1.0.1-beta.1` dapat dibuat dari commit yang sudah siap; push commit baru pada branch tersebut memicu CI. Setelah job verifikasi berhasil, job publikasi membuat tag versi yang sama serta GitHub Release berisi JAR, source JAR, checksum, README, changelog, dan lisensi. Nama versi bertanda hubung ditandai sebagai pre-release.
+
+Jangan memindahkan branch rilis selama pipeline berjalan. Selalu periksa aset pada halaman Releases dan cocokkan checksum setelah penerbitan.

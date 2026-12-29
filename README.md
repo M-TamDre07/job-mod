@@ -7,7 +7,7 @@
 ![Java](https://img.shields.io/badge/Java-17%2B-blue)
 ![Status](https://img.shields.io/badge/Status-Beta-orange)
 
-> **Status pengujian:** kode dan tes logika tersedia, tetapi build Fabric asli dan pengujian di dalam game belum dinyatakan lulus. Perlakukan rilis beta sebagai perangkat lunak eksperimental dan selalu cadangkan dunia.
+> **Status pengujian:** build Fabric dan unit test diperiksa oleh GitHub Actions. Pengujian langsung di dalam game dan multiplayer belum selesai, sehingga versi beta tetap eksperimental. Cadangkan dunia sebelum memasang.
 
 ## Unduh dan pasang
 
@@ -25,11 +25,13 @@ Jangan memasang file dari mirror tidak resmi. Cocokkan SHA-256 file dengan `SHA2
 - Perintah teks bahasa Indonesia untuk mengikuti, menunggu, bekerja, bertanya, dan berinteraksi.
 - Sistem kerja, kerajinan, penambangan, memancing, pertanian, pertahanan, serta perkemahan.
 - Ransel dan antarmuka pemain.
-- Sistem memori lokal dan basis pengetahuan.
-- Model pengenal intent offline; penyedia AI eksternal dan fitur suara bersifat opsional serta memiliki konfigurasi privasi tersendiri.
+- Memori SQLite lokal: catatan pemain, pengalaman Job, kebiasaan, dan skill dapat dipakai kembali sebagai konteks AI.
+- Model intent offline; AI percakapan dapat memakai Ollama lokal atau provider cloud opsional.
+- Pencarian pengetahuan publik MediaWiki (Minecraft Wiki/Wikipedia) tersedia secara opt-in dan tidak membutuhkan API key.
+- OpenRouter tersedia sebagai provider opsional dengan router model gratis; key tetap milik dan berada di server.
 - Integrasi Fabric untuk Minecraft 1.20.1.
 
-Lihat [Evaluasi Beta](docs/EVALUASI.md) untuk hasil yang benar-benar sudah diperiksa dan keterbatasannya.
+Lihat [Evaluasi Beta](docs/EVALUASI.md) untuk hasil yang benar-benar sudah diperiksa dan keterbatasannya. Konfigurasi provider dan sumber informasi dijelaskan di [Panduan AI dan Pengetahuan](docs/AI_KNOWLEDGE.md).
 
 ## Mulai di dalam game
 
@@ -54,6 +56,17 @@ Kontrol bawaan yang tercatat pada versi beta:
 | V (tahan) | Bicara, jika fitur suara diaktifkan |
 
 Kontrol dapat berubah di versi berikutnya. Periksa pengaturan kontrol Minecraft jika terjadi konflik tombol.
+
+## AI, pengetahuan, dan memori
+
+- **Ollama lokal:** pasang Ollama pada komputer host server Minecraft, jalankan `ollama pull llama3.2`, lalu pilih provider `ollama` di tab Atur. Endpoint lokal Ollama tidak memerlukan API key dan prompt tidak perlu dikirim ke provider model cloud.
+- **OpenRouter:** `openrouter/free` merutekan permintaan ke model gratis yang tersedia. Buat API key akun admin server dan simpan di `config/job_mod/secrets.json` sebagai properti `openrouter`, atau gunakan environment variable `OPENROUTER_API_KEY`. Jangan menaruh key di source, JAR, modpack, atau konfigurasi klien.
+- **Wawasan publik:** fitur ini nonaktif secara default. Operator dapat menyalakannya di tab Atur. Pertanyaan tentang Minecraft diarahkan ke Minecraft Wiki; pertanyaan umum diarahkan ke Wikipedia bahasa Indonesia. Teks pertanyaan dikirim ke layanan wiki.
+- **Memori berkelanjutan:** Job menyimpan pengalaman, catatan yang diminta pemain, alias perintah, pola kebiasaan, dan perkembangan skill ke SQLite dalam save dunia. Memori relevan disisipkan kembali ke konteks AI.
+
+**Catatan:** penyimpanan memori/RAG bukan pelatihan ulang bobot model setiap kali pemain mengobrol. Model lokal akan mendapat konteks yang lebih sesuai dari memori yang disimpan; fine-tuning memerlukan dataset terkurasi, proses terpisah, dan komputasi khusus.
+
+Lihat [Panduan AI dan Pengetahuan](docs/AI_KNOWLEDGE.md) sebelum mengaktifkan koneksi jaringan.
 
 ## Bangun dari source
 
