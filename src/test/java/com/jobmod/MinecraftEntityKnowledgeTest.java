@@ -33,6 +33,9 @@ class MinecraftEntityKnowledgeTest {
         assertEquals("minecraft:iron_golem",
                 MinecraftEntityKnowledge.matchQuestion("apa fungsi golem besi?")
                         .orElseThrow().id);
+        assertEquals("minecraft:villager",
+                MinecraftEntityKnowledge.matchQuestion("VILLAGER")
+                        .orElseThrow().id);
     }
 
     @Test

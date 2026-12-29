@@ -42,3 +42,9 @@ These ZIPs only include Job Mod's own texture files. They do not redistribute Mi
 ## Validation
 
 CI creates each ZIP and verifies its metadata, expected paths, and PNG signatures before calculating SHA-256 checksums. Metadata targets are kept distinct because the resource pack format changed over Minecraft releases.
+
+
+## Scope and compatibility note
+A resource-pack format number describes the texture ZIP metadata only. It does not prove that the Java mod itself runs on that Minecraft version. Each mod JAR must declare and be built against the exact Minecraft, Yarn mappings, Fabric Loader, Fabric API, and Java version.
+
+The mod's own Job/Taska textures remain embedded in the matching mod JAR. The optional ZIPs only make those same textures separately selectable; they do not contain vanilla Minecraft art.

@@ -127,3 +127,6 @@ Lihat [docs/CONTRACT_AND_LICENSE.md](docs/CONTRACT_AND_LICENSE.md) untuk pengatu
 
 ## Adaptive AI dan kompatibilitas mod
 Metadata entitas Minecraft, konteks mob sekitar, dan API adapter opsional untuk mod lain didokumentasikan di [docs/ADAPTIVE_AI_AND_COMPATIBILITY.md](docs/ADAPTIVE_AI_AND_COMPATIBILITY.md). Integrasi khusus hanya aktif jika mod terkait menyediakan adapter; mod yang tidak dikenal tetap diamati secara aman tanpa mengubah AI atau inventarisnya.
+
+
+Resource pack tekstur terpisah per versi Minecraft dijelaskan di [docs/RESOURCE_PACKS.md](docs/RESOURCE_PACKS.md). Paket tersebut tidak menggantikan JAR mod Fabric.

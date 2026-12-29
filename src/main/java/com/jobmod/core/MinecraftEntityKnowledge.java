@@ -64,7 +64,7 @@ public final class MinecraftEntityKnowledge {
 
     /** Keyword match for a curated fact; caller must verify that the entity exists in the live game registry. */
     public static Optional<Profile> matchQuestion(String message) {
-        String text = normalize(message);
+        String text = " " + normalize(message) + " ";
         Profile best = null;
         int bestScore = 0;
         for (Profile profile : BY_ID.values()) {
@@ -84,6 +84,6 @@ public final class MinecraftEntityKnowledge {
     }
 
     public static String normalize(String value) {
-        return " " + value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim() + " ";
+        return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
     }
 }

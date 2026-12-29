@@ -45,7 +45,10 @@ public final class ModCompatibility {
         CompatProvider provider = PROVIDERS.get(namespace);
         if (provider == null) return Optional.empty();
         try {
-            return provider.describeEntity(entity).filter(value -> !value.isBlank());
+            return provider.describeEntity(entity)
+                    .map(value -> value.replaceAll("[\\p{Cntrl}]", " ").replaceAll("\\s+", " ").trim())
+                    .filter(value -> !value.isBlank())
+                    .map(value -> value.length() > 240 ? value.substring(0, 240) : value);
         } catch (Throwable error) {
             LOG.warn("Compatibility provider '{}' failed safely: {}", namespace, error.toString());
             return Optional.empty();

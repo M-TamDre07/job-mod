@@ -21,7 +21,7 @@ final class WorldAwareness {
 
     static void tick(CompanionEntity companion, ServerWorld world) {
         if (companion.age % 40 != 0 || !companion.hasActiveHire() || companion.inCombat()
-                || companion.owner() == null) return;
+                || companion.hasTasks() || companion.owner() == null) return;
         PlayerEntity owner = world.getPlayerByUuid(companion.owner());
         if (owner == null || companion.squaredDistanceTo(owner) > 24 * 24) return;
 
@@ -30,21 +30,38 @@ final class WorldAwareness {
                 mob -> mob != companion && mob.isAlive());
         nearby.sort(Comparator.comparingDouble(companion::squaredDistanceTo));
 
+        MobEntity fallback = null;
+        MobEntity socialTarget = null;
+        MinecraftEntityKnowledge.Profile socialProfile = null;
         for (MobEntity mob : nearby) {
             String id = Registries.ENTITY_TYPE.getId(mob.getType()).toString();
             MinecraftEntityKnowledge.Profile profile = MinecraftEntityKnowledge.find(id).orElse(null);
             if (profile == null) continue;
-            companion.getLookControl().lookAt(mob, 25.0f, 25.0f);
-            if (profile.socialPolicy == null || "observe".equals(profile.socialPolicy)) return;
-            if (!companion.markSocialNotice(id, world.getTime(), 1200)) return;
-            companion.wave();
-            if ("respect".equals(profile.socialPolicy)) {
-                companion.say("Golem besi sedang menjaga desa. Aku akan memberi ruang dan tidak menghalangi jalurnya.");
-            } else if ("greet".equals(profile.socialPolicy)) {
-                String name = mob.getDisplayName().getString();
-                companion.say("Halo, " + name + ". Kita bisa berinteraksi dengan sopan; transaksi tetap menunggu perintahmu.");
+            if (fallback == null) fallback = mob;
+            if ("greet".equals(profile.socialPolicy) || "respect".equals(profile.socialPolicy)) {
+                socialTarget = mob;
+                socialProfile = profile;
+                break;
             }
+        }
+
+        // Prefer village/trader interactions over a closer pet or farm animal.
+        if (socialTarget == null) {
+            if (fallback != null) companion.getLookControl().lookAt(fallback, 25.0f, 25.0f);
             return;
+        }
+
+        companion.getLookControl().lookAt(socialTarget, 25.0f, 25.0f);
+        String id = Registries.ENTITY_TYPE.getId(socialTarget.getType()).toString();
+        if (!companion.markSocialNotice(id, world.getTime(), 1200)) return;
+        companion.wave();
+        if ("respect".equals(socialProfile.socialPolicy)) {
+            companion.say("Golem besi sedang menjaga desa. Aku akan memberi ruang dan tidak menghalangi jalurnya.");
+        } else if ("greet".equals(socialProfile.socialPolicy)) {
+            String name = socialTarget.getDisplayName().getString().replaceAll("[\\p{Cntrl}]", "").trim();
+            if (name.length() > 48) name = name.substring(0, 48);
+            companion.say("Halo, " + (name.isEmpty() ? "kawan" : name)
+                    + ". Kita bisa berinteraksi dengan sopan; transaksi tetap menunggu perintahmu.");
         }
     }
 
