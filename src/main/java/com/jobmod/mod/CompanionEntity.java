@@ -157,9 +157,20 @@ public class CompanionEntity extends PathAwareEntity {
             }
             return;
         }
-        if (owner != null && hireExpiresAt > 0 && world.getTime() >= hireExpiresAt) {
+        if (owner != null && hireExpiresAt <= 0) {
+            owner = null;
+            ownerName = "";
+            mode = Mode.WANDER;
+            clearTasks();
+        }
+        if (owner != null && world.getTime() >= hireExpiresAt) {
             beginDeparture(world);
             return;
+        }
+        if (!hasActiveHire() && !leaving && (hasTasks() || mode != Mode.WANDER)) {
+            clearTasks();
+            mode = Mode.WANDER;
+            getNavigation().stop();
         }
         if (waveTicks > 0) waveTicks--;
         if (age % 10 == 0) animate(world);
@@ -466,9 +477,13 @@ public class CompanionEntity extends PathAwareEntity {
 
     @Override
     public void remove(RemovalReason reason) {
-        if (!getWorld().isClient && reason.shouldDestroy() && Services.registry() != null) Services.registry().release(this);
-        if (!getWorld().isClient && reason == RemovalReason.UNLOADED_TO_CHUNK && Services.registry() != null)
-            Services.registry().update(this, (ServerWorld) getWorld());
+        if (!getWorld().isClient && Services.registry() != null) {
+            if (reason.shouldDestroy()) Services.registry().release(this);
+            else if (reason == RemovalReason.UNLOADED_TO_CHUNK) {
+                Services.registry().releaseRuntime(this);
+                Services.registry().update(this, (ServerWorld) getWorld());
+            }
+        }
         super.remove(reason);
     }
     @Override

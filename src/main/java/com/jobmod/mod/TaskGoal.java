@@ -11,7 +11,7 @@ final class TaskGoal extends Goal {
         this.self = self;
         setControls(EnumSet.of(Control.MOVE, Control.LOOK));
     }
-    @Override public boolean canStart() { return self.hasTasks() && !self.inCombat(); }
+    @Override public boolean canStart() { return self.hasActiveHire() && self.hasTasks() && !self.inCombat(); }
     @Override public boolean shouldContinue() { return canStart(); }
     @Override public boolean shouldRunEveryTick() { return true; }
     @Override public void stop() { self.getNavigation().stop(); }

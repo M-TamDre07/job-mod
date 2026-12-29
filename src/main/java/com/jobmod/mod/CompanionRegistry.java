@@ -15,6 +15,7 @@ public final class CompanionRegistry extends PersistentState {
     public record Entry(UUID uuid, String dimension, BlockPos pos) {}
 
     private final Map<CharacterId, Entry> entries = new EnumMap<>(CharacterId.class);
+    private final Map<CharacterId, Integer> activeEntityIds = new EnumMap<>(CharacterId.class);
     private UUID worldIdentity = UUID.randomUUID();
 
     public static CompanionRegistry fromNbt(NbtCompound nbt) {
@@ -47,12 +48,22 @@ public final class CompanionRegistry extends PersistentState {
     /** Menolak entitas yang dipindahkan dari save lain atau menduplikasi identitas Job/Taska. */
     public boolean claim(CompanionEntity entity) {
         if (!entity.bindWorldIdentity(worldIdentity)) return false;
-        Entry entry = entries.get(entity.characterId());
+        CharacterId id = entity.characterId();
+        Integer activeId = activeEntityIds.putIfAbsent(id, entity.getId());
+        if (activeId != null && activeId != entity.getId()) return false;
+        Entry entry = entries.get(id);
         if (entry == null) {
             update(entity, (ServerWorld) entity.getWorld());
             return true;
         }
-        return entry.uuid().equals(entity.getUuid());
+        if (entry.uuid().equals(entity.getUuid())) return true;
+        activeEntityIds.remove(id, entity.getId());
+        return false;
+    }
+
+    /** Lepas klaim runtime ketika entitas keluar dari chunk, tanpa menghapus identitas persisten. */
+    public void releaseRuntime(CompanionEntity entity) {
+        activeEntityIds.remove(entity.characterId(), entity.getId());
     }
 
     public void update(CompanionEntity entity, ServerWorld world) {
@@ -62,9 +73,13 @@ public final class CompanionRegistry extends PersistentState {
     }
 
     public void release(CompanionEntity entity) {
-        Entry entry = entries.get(entity.characterId());
+        CharacterId id = entity.characterId();
+        Integer activeId = activeEntityIds.get(id);
+        if (activeId == null || activeId != entity.getId()) return;
+        activeEntityIds.remove(id, entity.getId());
+        Entry entry = entries.get(id);
         if (entry != null && entry.uuid().equals(entity.getUuid())) {
-            entries.remove(entity.characterId());
+            entries.remove(id);
             markDirty();
         }
     }

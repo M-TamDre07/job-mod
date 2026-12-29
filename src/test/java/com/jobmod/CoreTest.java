@@ -13,6 +13,15 @@ class CoreTest {
     @TempDir Path dir;
     private double rate(DimensionKind d, OverworldZone z, EncounterType wanted) {
         var m = new EncounterProbabilityManager(); var c = new ModConfig(); var r = new Random(7);
+        // Peluang encounter sengaja acak di config server; tes statistik memakai fixture tetap.
+        c.overworldSingle = 64;
+        c.wildernessPair = 10;
+        c.campsitePair = 25;
+        c.villagePair = 32;
+        c.netherOverall = 25;
+        c.endOverall = 10;
+        c.netherEndPairShare = 30;
+        c.clamp();
         int hit = 0, n = 200_000;
         for (int i = 0; i < n; i++) if (m.rollEncounter(c, d, z, r) == wanted) hit++;
         return (double) hit / n;

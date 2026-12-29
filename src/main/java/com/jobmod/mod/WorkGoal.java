@@ -37,7 +37,7 @@ final class WorkGoal extends Goal {
         CompanionEntity.Mode mode = self.mode();
         boolean isWork = mode == CompanionEntity.Mode.CHOP || mode == CompanionEntity.Mode.FARM
                 || mode == CompanionEntity.Mode.TORCH || mode == CompanionEntity.Mode.COLLECT;
-        if (!isWork || self.inCombat() || self.hasTasks() || --cooldown > 0) return false;
+        if (!self.hasActiveHire() || !isWork || self.inCombat() || self.hasTasks() || --cooldown > 0) return false;
         cooldown = 20;
         if (!(self.getWorld() instanceof ServerWorld world)) return false;
         job = mode; target = null; item = null;
