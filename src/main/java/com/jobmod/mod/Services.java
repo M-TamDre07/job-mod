@@ -106,6 +106,7 @@ public final class Services {
         out.naturalSpawn = config.naturalSpawn;
         out.llmProvider = config.llmProvider;
         out.cloudConsent = config.cloudConsent;
+        out.onlineKnowledgeEnabled = config.onlineKnowledgeEnabled;
         out.autoCamp = config.autoCamp;
         out.twinEnabled = config.twinEnabled;
         return out;
@@ -122,7 +123,7 @@ public final class Services {
                 JsonParser.parseString(Files.readString(file)).getAsJsonObject().entrySet()
                         .forEach(e -> secrets.put(e.getKey(), e.getValue().getAsString().trim()));
             } else {
-                Files.writeString(file, "{\n  \"openai\": \"\",\n  \"gemini\": \"\",\n  \"claude\": \"\"\n}\n");
+                Files.writeString(file, "{\n  \"openai\": \"\",\n  \"gemini\": \"\",\n  \"claude\": \"\",\n  \"openrouter\": \"\"\n}\n");
             }
         } catch (IOException | RuntimeException e) { LOG.error("secrets.json tidak bisa dibaca", e); }
     }
@@ -132,6 +133,7 @@ public final class Services {
             case OPENAI -> "OPENAI_API_KEY";
             case GEMINI -> "GEMINI_API_KEY";
             case CLAUDE -> "ANTHROPIC_API_KEY";
+            case OPENROUTER -> "OPENROUTER_API_KEY";
             default -> "JOBMOD_API_KEY";
         });
         String key = secrets.getOrDefault(provider.name().toLowerCase(Locale.ROOT), "");

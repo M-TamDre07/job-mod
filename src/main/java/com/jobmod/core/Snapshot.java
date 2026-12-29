@@ -26,6 +26,7 @@ public final class Snapshot {
         public boolean naturalSpawn;
         public String llmProvider = "off";
         public boolean cloudConsent;
+        public boolean onlineKnowledgeEnabled;
         public boolean autoCamp;
         public boolean twinEnabled;
     }

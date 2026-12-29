@@ -40,6 +40,8 @@ public final class ModConfig {
     public boolean warnings = true;
     public boolean twinEnabled = false;
     public boolean cloudConsent = false;
+    /** Public wiki retrieval is disabled by default and requires operator opt-in. */
+    public boolean onlineKnowledgeEnabled = false;
     public boolean autoCamp = true;
     public List<Zone> protectedZones = new ArrayList<>();
 
@@ -100,6 +102,7 @@ public final class ModConfig {
                 llmModel = "";
             }
             case "consent" -> cloudConsent = !cloudConsent;
+            case "knowledge" -> onlineKnowledgeEnabled = !onlineKnowledgeEnabled;
             case "autocamp" -> autoCamp = !autoCamp;
             case "twins" -> twinEnabled = !twinEnabled;
             default -> { }

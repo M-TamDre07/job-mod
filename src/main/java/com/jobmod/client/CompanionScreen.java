@@ -141,9 +141,11 @@ public class CompanionScreen extends Screen {
                         () -> JobModClient.send("config", "llm:1"));
                 button("Data cloud: " + (s.config.cloudConsent ? "diizinkan" : "tidak"), cx, cy + 106, cw, 16,
                         true, () -> JobModClient.send("config", "consent:1"));
-                button("Kemah otomatis: " + (s.config.autoCamp ? "aktif" : "mati"), cx, cy + 124, cw / 2 - 2, 16,
+                button("Wawasan publik: " + (s.config.onlineKnowledgeEnabled ? "aktif" : "mati"), cx, cy + 124, cw, 16,
+                        true, () -> JobModClient.send("config", "knowledge:1"));
+                button("Kemah otomatis: " + (s.config.autoCamp ? "aktif" : "mati"), cx, cy + 142, cw / 2 - 2, 16,
                         true, () -> JobModClient.send("config", "autocamp:1"));
-                button("Taska: " + (s.config.twinEnabled ? "aktif" : "mati"), cx + cw / 2 + 2, cy + 124,
+                button("Taska: " + (s.config.twinEnabled ? "aktif" : "mati"), cx + cw / 2 + 2, cy + 142,
                         cw / 2 - 2, 16, true, () -> JobModClient.send("config", "twins:1"));
             }
             default -> { }
@@ -164,7 +166,8 @@ public class CompanionScreen extends Screen {
                 .append(s.companion.near).append(s.companion.mode).append(s.companion.hired)
                 .append(s.companion.leaving).append(s.llmBusy).append(s.relation.state).append(s.twin);
         if (s.config != null) key.append(s.config.naturalSpawn).append(s.config.llmProvider).append(s.config.cloudConsent)
-                .append(s.config.autoCamp).append(s.config.twinEnabled).append(s.config.hireCostEmeralds)
+                .append(s.config.onlineKnowledgeEnabled).append(s.config.autoCamp).append(s.config.twinEnabled)
+                .append(s.config.hireCostEmeralds)
                 .append(s.config.hireDurationDays).append(s.config.maxHireDays);
         return key.toString();
     }

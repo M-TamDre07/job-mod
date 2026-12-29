@@ -5,6 +5,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 /** Percakapan: perintah lokal dulu, LLM (asinkron) bila perlu, jawaban lokal sebagai cadangan. */
 final class Brain {
@@ -74,6 +75,20 @@ final class Brain {
         boolean cloud = provider != LlmProtocol.Provider.OFF && provider != LlmProtocol.Provider.OLLAMA;
         boolean consent = !cloud || Services.config().cloudConsent;
         if (provider == LlmProtocol.Provider.OFF || !consent || (!intent.equals("unknown") && shortQuestion)) {
+            if (fact.isEmpty() && Services.config().onlineKnowledgeEnabled && Knowledge.isQuestion(text)) {
+                BUSY.add(key);
+                OnlineKnowledge.search(text).whenComplete((sources, error) -> server.execute(() -> {
+                    BUSY.remove(key);
+                    ServerPlayerEntity online = server.getPlayerManager().getPlayer(player.getUuid());
+                    CompanionEntity now = Services.find(server, id);
+                    if (online == null || now == null) return;
+                    String answer = sources == null || sources.isEmpty()
+                            ? answer(online, now, intent) : OnlineKnowledge.playerAnswer(sources);
+                    reply(online, now, key, answer);
+                }));
+                ServerNet.sendSnapshot(player, id, false, "");
+                return;
+            }
             String local = !fact.isEmpty() ? fact : answer(player, c, intent);
             if (!consent && intent.equals("unknown") && fact.isEmpty()) {
                 local += " (AI cloud belum diizinkan: buka menu > Atur.)";
@@ -98,9 +113,15 @@ final class Brain {
         custom += c.hasActiveHire()
                 ? "\nKontrak sewa AKTIF. Kamu boleh menjalankan perintah yang sah dari pemain pemilik kontrak."
                 : "\nKontrak sewa TIDAK AKTIF. Kamu hanya boleh mengobrol dan menjawab informasi. Jangan berjanji mengikuti pemain, membantu pekerjaan, membuka ransel, atau melakukan aksi apa pun. Sampaikan bahwa pemain perlu menyewa dengan emerald.";
-        String system = LlmProtocol.systemPrompt(id.displayName, c.personality(), custom, situation, memories);
-        LlmProtocol.ask(provider, Services.config().llmUrl, Services.config().llmModel, Services.apiKey(provider),
-                system, user).whenComplete((result, error) -> server.execute(() -> {
+        CompletableFuture<List<String>> publicSources = Services.config().onlineKnowledgeEnabled
+                && Knowledge.isQuestion(text) ? OnlineKnowledge.search(text)
+                : CompletableFuture.completedFuture(List.of());
+        publicSources.thenCompose(sources -> {
+            if (sources != null) memories.addAll(sources);
+            String system = LlmProtocol.systemPrompt(id.displayName, c.personality(), custom, situation, memories);
+            return LlmProtocol.ask(provider, Services.config().llmUrl, Services.config().llmModel,
+                    Services.apiKey(provider), system, user);
+        }).whenComplete((result, error) -> server.execute(() -> {
             BUSY.remove(key);
             ServerPlayerEntity online = server.getPlayerManager().getPlayer(player.getUuid());
             CompanionEntity now = Services.find(server, id);
