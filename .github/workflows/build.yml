@@ -2,7 +2,7 @@ name: Build, Test & Publish Job Mod
 
 on:
   push:
-    branches: [main, develop, "v*"]
+    branches: [main, develop, "v*", "feature/**"]
     tags: ["v*"]
   pull_request:
     branches: [main]

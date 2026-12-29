@@ -123,3 +123,7 @@ Job bekerja dengan kontrak: harga bawaan **1 emerald untuk 1 hari Minecraft** (2
 Peluang kemunculan dibuat acak ketika konfigurasi server pertama kali dibuat. Nilainya disimpan di `config/job_mod/config.json` dan tidak dikirim ke GUI pemain.
 
 Lihat [docs/CONTRACT_AND_LICENSE.md](docs/CONTRACT_AND_LICENSE.md) untuk pengaturan sewa dan lisensi Ed25519. Private signing key tidak boleh dimasukkan ke repositori. Build tanpa public key adalah development build; mekanisme offline tidak dapat menjamin source publik mustahil disalin.
+
+
+## Adaptive AI dan kompatibilitas mod
+Metadata entitas Minecraft, konteks mob sekitar, dan API adapter opsional untuk mod lain didokumentasikan di [docs/ADAPTIVE_AI_AND_COMPATIBILITY.md](docs/ADAPTIVE_AI_AND_COMPATIBILITY.md). Integrasi khusus hanya aktif jika mod terkait menyediakan adapter; mod yang tidak dikenal tetap diamati secara aman tanpa mengubah AI atau inventarisnya.
