@@ -10,13 +10,13 @@ class ModCompatibilityTest {
     @Test
     void adapterTextHasControlCharactersAndWhitespaceNormalized() {
         assertEquals("Batu modded untuk konstruksi.",
-                ModCompatibility.sanitizeDescription(Optional.of("  Batu\\nmodded\\tuntuk  konstruksi. ")).orElseThrow());
+                ModCompatibility.sanitizeDescription(Optional.of("  Batu\nmodded\tuntuk  konstruksi. ")).orElseThrow());
     }
 
     @Test
     void emptyAndBlankAdapterTextIsIgnored() {
         assertTrue(ModCompatibility.sanitizeDescription(Optional.empty()).isEmpty());
-        assertTrue(ModCompatibility.sanitizeDescription(Optional.of(" \\n \\t ")).isEmpty());
+        assertTrue(ModCompatibility.sanitizeDescription(Optional.of(" \n \t ")).isEmpty());
         assertTrue(ModCompatibility.sanitizeDescription(null).isEmpty());
     }
 
