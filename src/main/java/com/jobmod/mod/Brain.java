@@ -110,12 +110,25 @@ final class Brain {
                 reply(online, now, key, "Otak AI-ku tidak bisa dihubungi. " + answer(online, now, intent));
                 return;
             }
+            boolean unauthorizedAction = !now.hasActiveHire()
+                    && result.orders().stream().anyMatch(Brain::requiresHire);
+            if (unauthorizedAction) {
+                reply(online, now, key, "Aku belum disewa. Aku bisa mengobrol, tetapi tidak bisa mengikuti atau mengerjakan tugas sampai kontrak diaktifkan dengan emerald.");
+                return;
+            }
             String acted = "HOSTILE".equals(Services.relation(online).state) ? ""
                     : Orders.run(now, online, result.orders());
             String say = GUARD.sanitizeText(result.say());
             reply(online, now, key, say.isEmpty() ? acted : say);
         }));
         ServerNet.sendSnapshot(player, id, false, "");
+    }
+
+    private static boolean requiresHire(Order order) {
+        return switch (order.type()) {
+            case GREET, THANKS, STATUS, CLARIFY -> false;
+            default -> true;
+        };
     }
 
     private static void reply(ServerPlayerEntity player, CompanionEntity c, String key, String line) {
