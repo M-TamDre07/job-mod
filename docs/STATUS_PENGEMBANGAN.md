@@ -6,36 +6,37 @@ Dokumen ini membedakan empat hal: **sudah diimplementasikan**, **lolos CI**, **b
 
 | Permintaan | Status saat ini | Bukti / batasan |
 |---|---|---|
-| Memperbaiki error pemasangan awal | Dijelaskan; JAR utama tetap 1.20.1 | Error muncul karena Minecraft 1.21.3 menjalankan JAR yang meminta Minecraft 1.20.1, dan Fabric API tidak ada. Fabric API yang benar saja tidak mengubah kompatibilitas JAR. |
-| Menggunakan Fabric API yang diunggah | Metadata kelima JAR diperiksa | Target dan syarat Java/Loader tercatat di `ADAPTIVE_AI_AND_COMPATIBILITY.md`. Hanya baseline proyek 1.20.1 yang telah dibangun berhasil. |
-| Port Minecraft 1.21.3 | Belum selesai | Branch `mc-1.21.3` dibuat dan dicoba dengan Fabric API 0.114.1+1.21.3, Java 21 dan Loader 0.16.8+. Build masih gagal karena perubahan API lintas entity, networking, rendering, NBT, recipe, dan screen handler. |
-| Port Minecraft 1.21.4 dan 26.x | Belum dikerjakan | API JAR dan syarat Java/Loader sudah diaudit; source mod belum dipindahkan ke target-target ini. |
-| Riset `minecraft-assets` 26.4.1 | Selesai pada tingkat struktur aset | Direktori textures/entity, bahasa, blockstates, model, suara, manifest, dan daftar aset telah diperiksa. Repo tersebut merupakan hasil ekstraksi aset Minecraft, bukan API perilaku AI. |
-| Metadata pengetahuan Minecraft untuk AI | Implementasi awal | 27 profil entitas ringkas dengan registry ID, translation key, texture group, social policy, dan deskripsi. Runtime registry dicek agar data dari versi 26.4.1 tidak dianggap tersedia pada versi lama. |
-| AI makin belajar dari permainan | Memori dan retrieval sudah ada; fine-tuning belum | Memori SQLite, notes, episodic memory, skill dan kebiasaan dipakai kembali sebagai konteks/RAG. Bobot model tidak dilatih ulang otomatis. |
-| Interaksi dengan villager, iron golem, trader dan mob lain | Implementasi sosial terbatas | Job dapat mengamati/mengarahkan pandangan, menyapa villager/trader, memberi gestur, dan memberi komentar kepada pemain saat menjaga jarak dari iron golem. Tidak ada dialog langsung dengan villager atau transaksi otomatis. |
-| Adaptasi ke mod lain | Fondasi API adapter tersedia | SPI `job_mod:compat` membaca deskripsi entitas dari adapter opsional; tidak ada adapter untuk mod pihak ketiga tertentu yang dibundel. Tanpa adapter, hanya observasi generik berdasarkan runtime registry dan nama. |
-| Tekstur kompatibel multi-versi | ZIP berhasil dibuat dan metadata divalidasi | Enam ZIP berisi tekstur milik Job Mod sendiri dibuat untuk versi yang dikirim. Ini bukan bukti bahwa mod JAR kompatibel pada semua versi itu. |
-| Ukuran sekitar 35 MB | Tidak perlu dikejar | JAR yang diunggah sekitar 14.7 MB; sekitar 14.1 MB berasal dari nested SQLite JDBC driver. Menambahkan aset vanilla hanya akan menggandakan data game. |
-| Evaluasi kode dan tes | CI lulus pada baseline 1.20.1 | 36 unit test lulus, Gradle compile/build lulus, enam ZIP tervalidasi, SHA-256 dibuat, artifact berhasil diunggah. |
-| Pengujian game sesungguhnya | Belum selesai | Belum ada uji client launch, dedicated server, multiplayer, save/load world, visual rendering, interaksi mob runtime, atau uji bersama mod lain. |
-| Rilis publik dari pengembangan ini | Belum diterbitkan | Rilis publik yang ada tetap `v1.0.1-beta.1`. Perubahan baru ada pada draft PR dan belum masuk `main`. |
+| Memperbaiki error pemasangan awal | Penyebab diidentifikasi; JAR utama tetap 1.20.1 | Profile Minecraft 1.21.3 tidak dapat menjalankan JAR yang meminta Minecraft 1.20.1. Fabric API yang tepat saja tidak mengubah target Minecraft pada metadata JAR. |
+| Menggunakan Fabric API yang diunggah | Metadata kelima JAR diperiksa | Target, Java, dan minimum Loader dicatat di `ADAPTIVE_AI_AND_COMPATIBILITY.md`. Hanya baseline proyek 1.20.1 yang berhasil dibangun. |
+| Port Minecraft 1.21.3 | Belum selesai | Branch `mc-1.21.3` sudah dibuat dengan Fabric API 0.114.1+1.21.3, Java 21 dan Loader 0.16.7+. Build masih gagal karena perubahan API lintas entity, networking, rendering, komponen item/NBT, recipe, loot, dan screen handler. Branch ini tidak dinyatakan kompatibel. |
+| Port Minecraft 1.21.4 dan 26.x | Belum dikerjakan | API JAR dan syarat Java/Loader sudah diaudit; source mod belum dipindahkan dan diuji pada target ini. |
+| Riset `minecraft-assets` 26.4.1 | Selesai pada tingkat struktur aset | Direktori textures/entity, bahasa, blockstates, model, suara, manifest, dan daftar aset diperiksa. Repo aset bukan API perilaku AI. |
+| Metadata pengetahuan Minecraft untuk AI | Implementasi awal | 27 profil entitas ringkas dengan registry ID, translation key, texture group, social policy, dan ringkasan. Runtime registry diperiksa agar data dari versi baru tidak dianggap tersedia pada game versi lama. |
+| AI makin belajar dari permainan | Memori dan retrieval tersedia; fine-tuning belum | Memori SQLite, notes, episodic memory, skill, dan kebiasaan dipakai kembali sebagai konteks/RAG. Bobot model tidak dilatih ulang otomatis. |
+| Interaksi dengan villager, iron golem, trader dan mob lain | Implementasi sosial terbatas | Job dapat mengamati/mengarahkan pandangan, menyapa villager/trader, memberi gestur, dan memberi komentar kepada pemain saat menjaga jarak dari iron golem. Belum ada dialog langsung dengan villager, sistem relasi, atau transaksi otomatis. |
+| Adaptasi ke mod lain | SPI adapter diperluas; integrasi spesifik belum tersedia | `job_mod:compat` dapat menyumbang deskripsi read-only untuk entitas, item, dan blok milik mod lain. Deskripsi item yang terlihat dibatasi pada ransel Job; deskripsi blok melalui pemindaian area terbatas dan chunk yang sudah termuat. Metadata dibersihkan dan dibatasi 240 karakter. Belum ada adapter yang dibundel untuk mod tertentu; inventaris block entity, resep, mesin, quest, dan AI mod lain belum diintegrasikan. |
+| Tekstur kompatibel multi-versi | ZIP berhasil dibuat dan metadata divalidasi | Enam ZIP berisi tekstur milik Job Mod sendiri dibuat untuk versi yang diminta. Ini bukan bukti bahwa JAR mod kompatibel pada semua versi tersebut. |
+| Ukuran sekitar 35 MB | Tidak perlu dikejar | JAR beta yang diunggah sekitar 14.7 MB; sekitar 14.1 MB berasal dari nested SQLite JDBC driver. Menambahkan aset vanilla akan menduplikasi data game, bukan meningkatkan pengetahuan AI. |
+| Evaluasi kode dan tes | CI lulus pada baseline 1.20.1 | 39 unit test lulus, Gradle compile/build lulus, enam ZIP resource pack dibuat, SHA-256 dibuat, dan artifact berhasil diunggah. |
+| Pengujian game sesungguhnya | Belum selesai | Belum ada uji client launch, dedicated server, multiplayer, save/load world, rendering, interaksi mob runtime, atau uji bersama mod lain. |
+| Rilis publik dari pengembangan ini | Belum diterbitkan | Rilis publik yang ada tetap `v1.0.1-beta.1`. Perubahan baru berada di branch fitur dan draft PR; belum masuk `main`. |
 
 ## Build dan artifact terakhir
 
 - Branch: `feature/adaptive-world-ai`
-- Commit CI terakhir yang lolos: `028413c6686d7fc03b22fb5ddcc63cc4e3f3d108`
-- Run: https://github.com/M-TamDre07/job-mod/actions/runs/52639374098
-- Tes: 36 lulus, 0 gagal.
-- Artifact: `job-mod-52639374098` (retensi Actions 14 hari; bukan aset release permanen).
+- Commit CI: `7e4d8240d9199bf0906295e5d0e145cf33ef60dc`
+- Run: https://github.com/M-TamDre07/job-mod/actions/runs/52641052339
+- Hasil: build dan package berhasil; 39 tes lulus, 0 gagal.
+- Artifact: `job-mod-52641052339`, ukuran 15,230,248 byte; retensi Actions sampai 12 Januari 2027. Artifact CI bukan aset release permanen.
+- Digest artifact Actions: `sha256:2b2b23d452db813ea79cad95719a5a3c65f8ee37518128644fb3860e004d761c`.
 - Isi paket: JAR utama Minecraft 1.20.1, source JAR, enam ZIP tekstur, README/CHANGELOG/LICENSE dan SHA-256.
-
-Catatan: commit dokumentasi setelah commit CI tersebut tidak mengubah kode; rerun CI tetap disarankan sebelum merge.
 
 ## Sisa pekerjaan dengan prioritas
 
-1. Uji JAR 1.20.1 pada client dan dedicated server, lalu periksa perilaku Job/Taska, rendering, ransel, save/load, dan mob sosial.
-2. Port 1.21.3 secara menyeluruh; setelah lolos compile dan tes, lakukan port terpisah untuk 1.21.4 dan versi 26.x.
-3. Tambahkan adapter yang benar-benar diuji untuk mod pihak ketiga yang dipilih; jangan mengklaim kompatibilitas universal sebelum adapter dan konflik diuji.
-4. Perluas dataset pengetahuan secara kurasi dan versi-tagged. Jangan menyalin seluruh aset vanilla ke JAR.
-5. Setelah playtest berhasil, ubah draft PR, merge, lalu terbitkan rilis baru dengan matriks versi yang jelas.
+1. Jalankan JAR 1.20.1 pada client dan dedicated server. Periksa spawn Job/Taska, rendering, animasi, ransel, save/load, AI provider, dan interaksi mob.
+2. Lanjutkan port 1.21.3 secara bertahap dan terisolasi; setelah kompilasi serta tes lulus, lakukan port terpisah untuk 1.21.4 dan versi 26.x. Jangan menaikkan klaim kompatibilitas hanya dari ZIP tekstur.
+3. Pilih mod pihak ketiga nyata untuk membuat adapter spesifik, lalu uji kombinasi mod dan konflik runtime. SPI saja bukan dukungan universal.
+4. Perluas dataset pengetahuan secara kurasi dan version-tagged; jangan menyalin seluruh aset vanilla ke JAR.
+5. Perluas interaksi sosial dengan uji perilaku yang terkontrol; saat ini respons hanya pengamatan, gestur, dan pesan kepada pemilik.
+6. Setelah playtest dan review berhasil, ubah status draft PR, merge, lalu terbitkan rilis baru dengan matriks versi yang jelas.
+
