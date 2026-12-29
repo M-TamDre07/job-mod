@@ -112,6 +112,7 @@ final class Brain {
         String nearbyContext = WorldAwareness.describeNearby(c);
         if (!nearbyContext.isBlank()) situation += "\n" + nearbyContext;
         situation += "\n" + ModCompatibility.promptContext();
+        final String aiSituation = situation;
         List<String> recent = history(player, id);
         String user = String.join("\n", recent.subList(Math.max(0, recent.size() - 6), recent.size()));
         String baseCustom = id == CharacterId.JOB ? Services.config().customPromptJob : Services.config().customPromptTaska;
@@ -123,7 +124,7 @@ final class Brain {
                 : CompletableFuture.completedFuture(List.of());
         publicSources.thenCompose(sources -> {
             if (sources != null) memories.addAll(sources);
-            String system = LlmProtocol.systemPrompt(id.displayName, c.personality(), custom, situation, memories);
+            String system = LlmProtocol.systemPrompt(id.displayName, c.personality(), custom, aiSituation, memories);
             return LlmProtocol.ask(provider, Services.config().llmUrl, Services.config().llmModel,
                     Services.apiKey(provider), system, user);
         }).whenComplete((result, error) -> server.execute(() -> {
