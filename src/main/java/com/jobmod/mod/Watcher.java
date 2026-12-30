@@ -3,6 +3,7 @@ package com.jobmod.mod;
 import com.jobmod.core.CharacterId;
 import com.jobmod.core.MemoryDatabase;
 import com.jobmod.core.Situation;
+import com.jobmod.core.ThreatAssessment;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -85,6 +86,33 @@ final class Watcher {
             if (owner == null || owner.getWorld() != c.getWorld() || c.squaredDistanceTo(owner) > 2304) continue;
             camping(c, owner);
             Situation s = Senses.scan(c, owner);
+            int closestThreat = s.threats.isEmpty() ? Integer.MAX_VALUE : s.threats.get(0).distance();
+            double companionHealthRatio = c.getMaxHealth() <= 0 ? 0.0 : c.getHealth() / c.getMaxHealth();
+            double ownerHealthRatio = s.ownerMaxHealth <= 0 ? 0.0 : s.ownerHealth / s.ownerMaxHealth;
+            boolean routeToOwner = s.ownerNear && c.getNavigation().findPathTo(owner, 0) != null;
+            ThreatAssessment.Decision risk = ThreatAssessment.evaluate(new ThreatAssessment.Observation(
+                    s.threats.size(), closestThreat, companionHealthRatio, s.lavaNear, c.isOnFire(),
+                    s.ownerNear, ownerHealthRatio, s.ownerOnFire, routeToOwner));
+            switch (risk.response()) {
+                case RETREAT_TO_OWNER -> {
+                    if (ready(server, "retreat-" + id, 400)) {
+                        c.retreatToOwner(200);
+                        c.say("Aku menghentikan pekerjaan dan menyusulmu dulu agar tetap aman.");
+                    }
+                }
+                case HOLD_POSITION -> {
+                    if (ready(server, "safety-hold-" + id, 400)) {
+                        c.holdPositionForSafety(160);
+                        c.say("Aku berhenti bekerja sementara karena kondisi sekitar terlalu berbahaya.");
+                    }
+                }
+                case WARN_OWNER -> {
+                    if (Services.config().warnings && ready(server, "risk-" + id, 1200)) {
+                        c.say("Perlu diperhatikan: " + risk.reason() + ".");
+                    }
+                }
+                case CONTINUE -> { }
+            }
             if (Services.config().warnings) for (Situation.Alert alert : s.alerts()) {
                 int wait = alert.key().equals("creeper") || alert.key().equals("sekarat") ? 200 : 1200;
                 if (ready(server, id + alert.key(), wait)) c.say(alert.message());
