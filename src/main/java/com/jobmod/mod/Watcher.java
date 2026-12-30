@@ -61,8 +61,9 @@ final class Watcher {
             String id = Work.id(state);
             if (id.endsWith("_ore")) {
                 Services.database().observe(player.getUuid(), "MINING_Y",
-                        "menambang " + id.replace("deepslate_", "") + " di sekitar Y " + Math.round(pos.getY() / 8.0f) * 8);
-            } else if (state.getBlock() instanceof CropBlock) Services.database().observe(player.getUuid(), "FARM_CROP", "memanen " + id);
+                        "menambang " + id.replace("deepslate_", "") + " di sekitar Y " + Math.round(pos.getY() / 8.0f) * 8,
+                        world.getTime());
+            } else if (state.getBlock() instanceof CropBlock) Services.database().observe(player.getUuid(), "FARM_CROP", "memanen " + id, world.getTime());
         });
     }
 
