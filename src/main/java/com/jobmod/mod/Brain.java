@@ -202,7 +202,6 @@ final class Brain {
         Long last = APOLOGIES.get(player.getUuidAsString());
         if (last != null && now - last >= 0 && now - last < 6000) return "Aku sudah dengar. Beri aku waktu.";
         APOLOGIES.put(player.getUuidAsString(), now);
-        Services.trust(player, 5, "Meminta maaf");
-        return "Baik, kuterima maafmu.";
+        return "Aku mendengar permintaan maafmu. Kepercayaanku pulih lewat tindakan nyata dan konsistensi, bukan kata-kata saja.";
     }
 }
