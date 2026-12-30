@@ -28,7 +28,11 @@ final class CombatGoal extends Goal {
 
     @Override public boolean canStart() {
         LivingEntity t = self.getTarget();
-        return t != null && t.isAlive();
+        return !self.isSafetyOverrideActive() && t != null && t.isAlive();
+    }
+
+    @Override public boolean shouldContinue() {
+        return canStart();
     }
     @Override public boolean shouldRunEveryTick() { return true; }
     @Override public void stop() {
