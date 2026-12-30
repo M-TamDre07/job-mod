@@ -1,5 +1,6 @@
 package com.jobmod.mod;
 
+import com.jobmod.core.BlockKnowledge;
 import com.jobmod.core.ItemNames;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
