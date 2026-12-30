@@ -68,7 +68,9 @@ public final class BlockKnowledge {
         else if (facts.naturalTerrain()) category = Category.NATURAL_TERRAIN;
         else return denied(Category.UNKNOWN, "jenis blok belum dikenali dengan cukup yakin");
 
-        if (facts.replaceable()) return denied(category, "blok dapat diganti dan bukan target panen yang stabil");
+        if (facts.replaceable() && !facts.matureCrop()) {
+            return denied(category, "blok dapat diganti dan bukan target panen yang stabil");
+        }
 
         double priority = 100.0
                 - facts.distance() * 2.0
