@@ -34,8 +34,13 @@ final class Senses {
                 if (pos.getSquaredDistance(center) <= 36) s.lavaNear = true;
                 continue;
             }
-            String id = Work.id(world.getBlockState(pos));
-            if (NOTABLE.contains(id)) s.resources.add(seen(id, c, pos));
+            if (!world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)) continue;
+            var state = world.getBlockState(pos);
+            String id = Work.id(state);
+            if (Work.isOreTag(state) || NOTABLE.contains(id) || "ancient_debris".equals(id)) {
+                String registryId = Registries.BLOCK.getId(state.getBlock()).toString();
+                s.resources.add(seen(registryId, c, pos));
+            }
         }
         s.resources.sort(Comparator.comparingInt(Situation.Seen::distance));
         if (owner != null && owner.getWorld() == world && c.squaredDistanceTo(owner) <= 2304) {
