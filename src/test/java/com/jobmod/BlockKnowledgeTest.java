@@ -52,6 +52,18 @@ class BlockKnowledgeTest {
     }
 
     @Test
+    void matureReplaceableCropCanBeHarvestedWhenItIsTaggedAndSafe() {
+        var crop = new BlockKnowledge.Facts(
+                "minecraft:wheat", false, false, false, false, false, true,
+                false, true, false, false, false, false, true, false,
+                0.0, 2.0, 2.0, true
+        );
+        var result = BlockKnowledge.assess(crop);
+        assertEquals(BlockKnowledge.Category.MATURE_CROP, result.category());
+        assertTrue(result.safeToHarvest());
+    }
+
+    @Test
     void unavailablePathIsRejected() {
         var f = facts(true, false, false, false, false, false, true, 3, 2);
         var noPath = new BlockKnowledge.Facts(f.registryId(), f.air(), f.fluid(), f.oreTag(),
