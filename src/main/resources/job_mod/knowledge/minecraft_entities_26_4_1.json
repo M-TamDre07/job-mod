@@ -1,0 +1,489 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "26.4.1",
+  "source": {
+    "repository": "InventivetalentDev/minecraft-assets",
+    "ref": "26.4.1",
+    "paths": [
+      "assets/minecraft/lang/id_id.json",
+      "assets/minecraft/lang/en_us.json",
+      "assets/minecraft/textures/entity/_list.json",
+      "assets/minecraft/textures/entity/villager/_list.json",
+      "assets/minecraft/textures/entity/iron_golem/_list.json",
+      "assets/minecraft/textures/entity/armadillo/_list.json",
+      "assets/minecraft/textures/entity/bat/_list.json",
+      "assets/minecraft/textures/entity/cow/_list.json",
+      "assets/minecraft/textures/entity/bear/_list.json",
+      "assets/minecraft/textures/entity/rabbit/_list.json",
+      "assets/minecraft/textures/entity/strider/_list.json",
+      "assets/minecraft/textures/entity/squid/_list.json",
+      "assets/minecraft/textures/entity/tadpole/_list.json",
+      "assets/minecraft/textures/entity/nautilus/_list.json"
+    ],
+    "purpose": "Curated index of entity registry identifiers, Indonesian/English translation keys, texture asset groups, and high-level gameplay notes. Asset paths come from the referenced extracted Minecraft asset tree; gameplay references are listed separately. Texture binaries and vanilla model files are not redistributed.",
+    "gameplayReferences": [
+      "https://minecraft.wiki/w/Armadillo",
+      "https://minecraft.wiki/w/Bat",
+      "https://minecraft.wiki/w/Mooshroom",
+      "https://minecraft.wiki/w/Polar_bear",
+      "https://minecraft.wiki/w/Rabbit",
+      "https://minecraft.wiki/w/Strider",
+      "https://minecraft.wiki/w/Squid",
+      "https://minecraft.wiki/w/Glow_Squid",
+      "https://minecraft.wiki/w/Tadpole",
+      "https://minecraft.wiki/w/Nautilus"
+    ]
+  },
+  "profiles": [
+    {
+      "id": "minecraft:villager",
+      "textureGroup": "villager",
+      "translationKey": "entity.minecraft.villager",
+      "category": "village",
+      "socialPolicy": "greet",
+      "terms": [
+        "villager",
+        "penduduk",
+        "penduduk desa",
+        "warga desa"
+      ],
+      "summary": "Penduduk desa tinggal di desa, memiliki profesi, dan dapat berdagang. Profesi berkaitan dengan blok tempat kerja; Job tidak membuka antarmuka dagang atau mengambil barang tanpa perintah pemain."
+    },
+    {
+      "id": "minecraft:iron_golem",
+      "textureGroup": "iron_golem",
+      "translationKey": "entity.minecraft.iron_golem",
+      "category": "village_guardian",
+      "socialPolicy": "respect",
+      "terms": [
+        "iron golem",
+        "golem besi",
+        "golem"
+      ],
+      "summary": "Golem besi merupakan pelindung desa. Beri ruang, jangan menghalangi jalurnya, dan jangan memprovokasi atau mengubah targetnya."
+    },
+    {
+      "id": "minecraft:wandering_trader",
+      "textureGroup": "wandering_trader",
+      "translationKey": "entity.minecraft.wandering_trader",
+      "category": "merchant",
+      "socialPolicy": "greet",
+      "terms": [
+        "wandering trader",
+        "pedagang keliling",
+        "pedagang"
+      ],
+      "summary": "Pedagang keliling menawarkan perdagangan terbatas dan dapat muncul jauh dari desa. Biarkan pemain yang memulai transaksi."
+    },
+    {
+      "id": "minecraft:allay",
+      "textureGroup": "allay",
+      "translationKey": "entity.minecraft.allay",
+      "category": "helper",
+      "socialPolicy": "observe",
+      "terms": [
+        "allay",
+        "andaru"
+      ],
+      "summary": "Allay dapat mengumpulkan benda yang cocok dengan benda yang diberikan kepadanya. Jangan mengambil barang atau mengubah tugasnya secara otomatis."
+    },
+    {
+      "id": "minecraft:wolf",
+      "textureGroup": "wolf",
+      "translationKey": "entity.minecraft.wolf",
+      "category": "animal_companion",
+      "socialPolicy": "observe",
+      "terms": [
+        "wolf",
+        "serigala"
+      ],
+      "summary": "Serigala adalah mob yang dapat dijinakkan dan mengikuti pemiliknya. Jangan mengambil alih atau mengubah kepemilikan serigala."
+    },
+    {
+      "id": "minecraft:cat",
+      "textureGroup": "cat",
+      "translationKey": "entity.minecraft.cat",
+      "category": "animal_companion",
+      "socialPolicy": "observe",
+      "terms": [
+        "cat",
+        "kucing"
+      ],
+      "summary": "Kucing dapat dijinakkan dan tinggal di sekitar pemain. Amati tanpa mengejar atau mengganggu."
+    },
+    {
+      "id": "minecraft:horse",
+      "textureGroup": "horse",
+      "translationKey": "entity.minecraft.horse",
+      "category": "rideable_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "horse",
+        "kuda"
+      ],
+      "summary": "Kuda dapat dijinakkan dan ditunggangi; pelana diperlukan untuk mengendalikan arah. Jangan menunggangi tanpa izin pemilik."
+    },
+    {
+      "id": "minecraft:donkey",
+      "textureGroup": "horse",
+      "translationKey": "entity.minecraft.donkey",
+      "category": "rideable_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "donkey",
+        "keledai"
+      ],
+      "summary": "Keledai dapat ditunggangi dan membawa peti setelah dijinakkan. Jangan mengubah inventarisnya tanpa izin."
+    },
+    {
+      "id": "minecraft:camel",
+      "textureGroup": "camel",
+      "translationKey": "entity.minecraft.camel",
+      "category": "rideable_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "camel",
+        "unta"
+      ],
+      "summary": "Unta dapat ditunggangi dan memiliki gerakan dash. Perhatikan ruang dan medan ketika berada di dekatnya."
+    },
+    {
+      "id": "minecraft:llama",
+      "textureGroup": "llama",
+      "translationKey": "entity.minecraft.llama",
+      "category": "pack_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "llama",
+        "llama"
+      ],
+      "summary": "Llama dapat membawa peti dan berjalan beriringan dalam karavan. Jangan mengganggu karavan atau mengambil barang."
+    },
+    {
+      "id": "minecraft:bee",
+      "textureGroup": "bee",
+      "translationKey": "entity.minecraft.bee",
+      "category": "pollinator",
+      "socialPolicy": "observe",
+      "terms": [
+        "bee",
+        "lebah"
+      ],
+      "summary": "Lebah mengunjungi bunga dan sarang. Jaga jarak dari sarang yang sedang terganggu dan jangan menghalangi jalurnya."
+    },
+    {
+      "id": "minecraft:fox",
+      "textureGroup": "fox",
+      "translationKey": "entity.minecraft.fox",
+      "category": "wild_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "fox",
+        "rubah"
+      ],
+      "summary": "Rubah adalah hewan liar yang aktif pada malam hari dan dapat membawa benda di mulutnya. Amati tanpa mengejarnya."
+    },
+    {
+      "id": "minecraft:parrot",
+      "textureGroup": "parrot",
+      "translationKey": "entity.minecraft.parrot",
+      "category": "animal_companion",
+      "socialPolicy": "observe",
+      "terms": [
+        "parrot",
+        "bayan",
+        "burung beo"
+      ],
+      "summary": "Bayan dapat dijinakkan dengan biji dan meniru suara mob di sekitarnya. Jangan membuatnya terbang atau berpindah tanpa perintah."
+    },
+    {
+      "id": "minecraft:axolotl",
+      "textureGroup": "axolotl",
+      "translationKey": "entity.minecraft.axolotl",
+      "category": "aquatic_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "axolotl"
+      ],
+      "summary": "Axolotl hidup di air dan dapat dibawa menggunakan ember. Hindari memindahkannya dari habitat tanpa izin."
+    },
+    {
+      "id": "minecraft:dolphin",
+      "textureGroup": "dolphin",
+      "translationKey": "entity.minecraft.dolphin",
+      "category": "aquatic_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "dolphin",
+        "lumba-lumba"
+      ],
+      "summary": "Lumba-lumba hidup di laut dan dapat membantu pemain yang berenang di dekatnya. Jangan mengurungnya di daratan."
+    },
+    {
+      "id": "minecraft:cow",
+      "textureGroup": "cow",
+      "translationKey": "entity.minecraft.cow",
+      "category": "farm_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "cow",
+        "sapi"
+      ],
+      "summary": "Sapi adalah hewan ternak yang dapat berkembang biak dengan gandum dan menghasilkan susu menggunakan ember."
+    },
+    {
+      "id": "minecraft:sheep",
+      "textureGroup": "sheep",
+      "translationKey": "entity.minecraft.sheep",
+      "category": "farm_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "sheep",
+        "domba"
+      ],
+      "summary": "Domba dapat menghasilkan wol ketika dicukur dan berkembang biak dengan gandum."
+    },
+    {
+      "id": "minecraft:pig",
+      "textureGroup": "pig",
+      "translationKey": "entity.minecraft.pig",
+      "category": "farm_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "pig",
+        "babi"
+      ],
+      "summary": "Babi adalah hewan ternak yang dapat ditunggangi dengan pelana dan dikendalikan menggunakan wortel pancing."
+    },
+    {
+      "id": "minecraft:chicken",
+      "textureGroup": "chicken",
+      "translationKey": "entity.minecraft.chicken",
+      "category": "farm_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "chicken",
+        "ayam"
+      ],
+      "summary": "Ayam menghasilkan telur secara berkala dan dapat berkembang biak dengan berbagai jenis biji."
+    },
+    {
+      "id": "minecraft:goat",
+      "textureGroup": "goat",
+      "translationKey": "entity.minecraft.goat",
+      "category": "wild_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "goat",
+        "kambing"
+      ],
+      "summary": "Kambing hidup di daerah pegunungan dan sesekali menanduk entitas di dekatnya. Jangan berdiri tepat di jalur tanduknya."
+    },
+    {
+      "id": "minecraft:frog",
+      "textureGroup": "frog",
+      "translationKey": "entity.minecraft.frog",
+      "category": "amphibian",
+      "socialPolicy": "observe",
+      "terms": [
+        "frog",
+        "katak"
+      ],
+      "summary": "Katak hidup di area rawa dan dapat menghasilkan froglight setelah memakan magma cube kecil. Jaga jarak dari proses alami tersebut."
+    },
+    {
+      "id": "minecraft:turtle",
+      "textureGroup": "turtle",
+      "translationKey": "entity.minecraft.turtle",
+      "category": "aquatic_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "turtle",
+        "penyu"
+      ],
+      "summary": "Penyu bertelur di pantai dan dapat kembali ke pantai asalnya. Jangan merusak atau mengambil telur tanpa instruksi."
+    },
+    {
+      "id": "minecraft:panda",
+      "textureGroup": "panda",
+      "translationKey": "entity.minecraft.panda",
+      "category": "wild_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "panda"
+      ],
+      "summary": "Panda hidup di hutan bambu dan memiliki beberapa kepribadian. Dekati dengan tenang dan jangan mengganggunya."
+    },
+    {
+      "id": "minecraft:sniffer",
+      "textureGroup": "sniffer",
+      "translationKey": "entity.minecraft.sniffer",
+      "category": "ancient_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "sniffer",
+        "pengendus"
+      ],
+      "summary": "Sniffer dapat menggali benih tanaman kuno dari tanah tertentu. Beri ruang agar tidak terhalang."
+    },
+    {
+      "id": "minecraft:snow_golem",
+      "textureGroup": "snow_golem",
+      "translationKey": "entity.minecraft.snow_golem",
+      "category": "utility_construct",
+      "socialPolicy": "observe",
+      "terms": [
+        "snow golem",
+        "golem salju"
+      ],
+      "summary": "Golem salju meninggalkan jejak salju pada permukaan yang sesuai dan bereaksi terhadap lingkungan. Amati tanpa mengubah tugasnya."
+    },
+    {
+      "id": "minecraft:copper_golem",
+      "textureGroup": "copper_golem",
+      "translationKey": "entity.minecraft.copper_golem",
+      "category": "utility_construct",
+      "socialPolicy": "observe",
+      "terms": [
+        "copper golem",
+        "golem tembaga"
+      ],
+      "summary": "Katalog aset Minecraft 26.4.1 memiliki kelompok tekstur Copper Golem. Fitur ini hanya dapat digunakan jika registry dunia saat ini memang menyediakan entitas tersebut."
+    },
+    {
+      "id": "minecraft:happy_ghast",
+      "textureGroup": "ghast",
+      "translationKey": "entity.minecraft.happy_ghast",
+      "category": "rideable_creature",
+      "socialPolicy": "observe",
+      "terms": [
+        "happy ghast",
+        "ghast riang"
+      ],
+      "summary": "Katalog aset Minecraft 26.4.1 mencantumkan Happy Ghast sebagai entitas terpisah. Ketersediaannya tetap diperiksa terhadap registry versi game yang sedang berjalan."
+    },
+    {
+      "id": "minecraft:armadillo",
+      "textureGroup": "armadillo",
+      "translationKey": "entity.minecraft.armadillo",
+      "category": "passive_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "armadillo",
+        "armadilo",
+        "trenggiling"
+      ],
+      "summary": "Armadilo adalah mob pasif yang hidup di savana dan badlands. Ia dapat menggulung tubuh ketika merasa terancam; beri ruang dan jangan memaksakan interaksi."
+    },
+    {
+      "id": "minecraft:bat",
+      "textureGroup": "bat",
+      "translationKey": "entity.minecraft.bat",
+      "category": "ambient",
+      "socialPolicy": "observe",
+      "terms": [
+        "bat",
+        "kelelawar"
+      ],
+      "summary": "Kelelawar adalah mob ambient yang terbang di area gua dan dapat bergelantungan di bagian bawah blok ketika diam. Amati tanpa mengejarnya."
+    },
+    {
+      "id": "minecraft:mooshroom",
+      "textureGroup": "cow",
+      "translationKey": "entity.minecraft.mooshroom",
+      "category": "farm_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "mooshroom",
+        "sapi jamur"
+      ],
+      "summary": "Mooshroom adalah varian sapi yang muncul di bioma Mushroom Fields dan memiliki perilaku dasar mirip sapi. Biarkan pemain menentukan interaksi dengannya."
+    },
+    {
+      "id": "minecraft:polar_bear",
+      "textureGroup": "bear",
+      "translationKey": "entity.minecraft.polar_bear",
+      "category": "neutral_wild_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "polar bear",
+        "beruang kutub"
+      ],
+      "summary": "Beruang kutub hidup di bioma bersalju. Beruang dewasa umumnya netral, tetapi dapat menjadi agresif ketika anaknya berada dekat; jaga jarak dan jangan mengganggu kelompoknya."
+    },
+    {
+      "id": "minecraft:rabbit",
+      "textureGroup": "rabbit",
+      "translationKey": "entity.minecraft.rabbit",
+      "category": "passive_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "rabbit",
+        "kelinci"
+      ],
+      "summary": "Kelinci adalah mob pasif yang bergerak dengan melompat dan cenderung menjauh ketika pemain mendekat. Amati tanpa mengejar."
+    },
+    {
+      "id": "minecraft:strider",
+      "textureGroup": "strider",
+      "translationKey": "entity.minecraft.strider",
+      "category": "nether_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "strider",
+        "pengarung"
+      ],
+      "summary": "Pengarung adalah mob pasif dari Nether yang dapat berjalan di atas lava. Air dan hujan berbahaya baginya; biarkan pemain menangani pemindahan atau penunggangannya."
+    },
+    {
+      "id": "minecraft:squid",
+      "textureGroup": "squid",
+      "translationKey": "entity.minecraft.squid",
+      "category": "aquatic_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "squid",
+        "cumi-cumi",
+        "cumi cumi"
+      ],
+      "summary": "Cumi-cumi adalah mob air yang berenang bebas. Ia perlu tetap berada di air, jadi jangan memindahkannya ke daratan."
+    },
+    {
+      "id": "minecraft:glow_squid",
+      "textureGroup": "squid",
+      "translationKey": "entity.minecraft.glow_squid",
+      "category": "aquatic_animal",
+      "socialPolicy": "observe",
+      "terms": [
+        "glow squid",
+        "cumi-cumi sinar",
+        "cumi cumi sinar"
+      ],
+      "summary": "Cumi-cumi sinar adalah varian akuatik dengan tampilan bercahaya yang berenang di bawah air. Ia perlu tetap berada di air."
+    },
+    {
+      "id": "minecraft:tadpole",
+      "textureGroup": "tadpole",
+      "translationKey": "entity.minecraft.tadpole",
+      "category": "aquatic_young",
+      "socialPolicy": "observe",
+      "terms": [
+        "tadpole",
+        "kecebong",
+        "berudu"
+      ],
+      "summary": "Kecebong adalah tahap muda katak yang berenang di air dan tumbuh menjadi katak. Jaga agar tetap berada di habitat air."
+    },
+    {
+      "id": "minecraft:nautilus",
+      "textureGroup": "nautilus",
+      "translationKey": "entity.minecraft.nautilus",
+      "category": "aquatic_mount",
+      "socialPolicy": "observe",
+      "terms": [
+        "nautilus"
+      ],
+      "summary": "Nautilus adalah mob netral akuatik yang dapat dijinakkan, diberi pelana, dan ditunggangi di bawah air. Biarkan pemain memulai interaksi dan mengelola tunggangannya."
+    }
+  ]
+}

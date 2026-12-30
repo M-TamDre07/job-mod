@@ -63,7 +63,9 @@ final class Brain {
                 : Services.database().alias(player.getUuid(), CommandParser.phrase(text));
         String command = taught == null ? text : taught;
         List<Order> orders = CommandParser.parse(command);
-        String fact = Knowledge.isQuestion(command) ? Knowledge.answer(command).orElse("") : "";
+        String fact = Knowledge.isQuestion(command)
+                ? Knowledge.answer(command).orElseGet(() -> WorldAwareness.answer(command).orElse(""))
+                : "";
         if (orders.isEmpty() && fact.isEmpty()) orders = Understanding.interpret(command);
         String done = Orders.run(c, player, orders);
         if (!done.isEmpty()) {
@@ -102,11 +104,15 @@ final class Brain {
             Services.database().searchNotes(player.getUuid(), text, 5).forEach(n -> memories.add(n.line()));
             Services.database().episodes(id, 5).forEach(m -> memories.add(m.summary));
         }
-        if (!fact.isEmpty()) memories.add("Fakta Minecraft 1.20.1: " + fact);
+        if (!fact.isEmpty()) memories.add("Fakta lokal Minecraft: " + fact);
         if (Services.database() != null) {
             Services.database().habits(player.getUuid(), 3).forEach(h -> memories.add("Kebiasaan pemain: " + h));
         }
         String situation = Senses.scan(c, player).describe();
+        String nearbyContext = WorldAwareness.describeNearby(c);
+        if (!nearbyContext.isBlank()) situation += "\n" + nearbyContext;
+        situation += "\n" + ModCompatibility.promptContext();
+        final String aiSituation = situation;
         List<String> recent = history(player, id);
         String user = String.join("\n", recent.subList(Math.max(0, recent.size() - 6), recent.size()));
         String baseCustom = id == CharacterId.JOB ? Services.config().customPromptJob : Services.config().customPromptTaska;
@@ -118,7 +124,7 @@ final class Brain {
                 : CompletableFuture.completedFuture(List.of());
         publicSources.thenCompose(sources -> {
             if (sources != null) memories.addAll(sources);
-            String system = LlmProtocol.systemPrompt(id.displayName, c.personality(), custom, situation, memories);
+            String system = LlmProtocol.systemPrompt(id.displayName, c.personality(), custom, aiSituation, memories);
             return LlmProtocol.ask(provider, Services.config().llmUrl, Services.config().llmModel,
                     Services.apiKey(provider), system, user);
         }).whenComplete((result, error) -> server.execute(() -> {

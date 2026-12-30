@@ -77,6 +77,7 @@ public final class Services {
         LicenseManager.initialize(configPath().getParent());
         LOG.info("Job Mod license state: {}", LicenseManager.verdict().reason());
         loadSecrets();
+        ModCompatibility.initialize();
         registry = server.getOverworld().getPersistentStateManager()
                 .getOrCreate(CompanionRegistry::fromNbt, CompanionRegistry::new, "job_mod_registry");
         try {
