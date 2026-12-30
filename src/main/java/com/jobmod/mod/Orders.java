@@ -54,6 +54,11 @@ final class Orders {
             if (task != null) {
                 if (!cleared) { c.clearTasks(); cleared = true; }
                 c.queue(task);
+                if (Services.database() != null && isPreferenceWorthy(o.type())) {
+                    Services.database().recordPreference(player.getUuid(),
+                            "activity." + o.type().name().toLowerCase(java.util.Locale.ROOT),
+                            1, player.getServerWorld().getTime());
+                }
                 reply.append(reply.isEmpty() ? "Oke, aku " : ", lalu ").append(task.describe());
                 continue;
             }
@@ -128,6 +133,13 @@ final class Orders {
             }
         }
         return reply.toString();
+    }
+
+    private static boolean isPreferenceWorthy(Order.Type type) {
+        return switch (type) {
+            case CHOP, MINE, FARM, CRAFT, SMELT, FISH, CAMP, HORSE -> true;
+            default -> false;
+        };
     }
 
     private static String smeltOutput(String name) {
