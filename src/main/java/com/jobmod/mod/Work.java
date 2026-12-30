@@ -1,17 +1,21 @@
 package com.jobmod.mod;
 
 import com.jobmod.core.Safety;
+import com.jobmod.core.BlockKnowledge;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.CropBlock;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,14 +29,84 @@ final class Work {
                 && !Services.config().isProtected(world.getRegistryKey().getValue().getPath(), pos.getX(), pos.getY(), pos.getZ());
     }
     static String refusal(CompanionEntity c, ServerWorld world, BlockPos pos) {
-        if (!mayChange(c, world, pos)) return "area ini tidak boleh diubah";
+        BlockKnowledge.Assessment assessment = assess(c, world, pos);
+        if (!assessment.safeToHarvest()) return assessment.reason();
+        if (builtNearby(world, pos, 3)) return "terlalu dekat dengan bangunan pemain";
+        return null;
+    }
+
+    /**
+     * Inspect live block-state properties and registry tags. Only the small core
+     * facts are used for the action decision; unknown modded blocks fail closed.
+     */
+    static BlockKnowledge.Assessment assess(CompanionEntity c, ServerWorld world, BlockPos pos) {
         BlockState state = world.getBlockState(pos);
-        if (state.isIn(BlockTags.LOGS)) return naturalTree(world, pos) ? null : "itu kayu bangunan";
-        List<String> adjacent = new ArrayList<>();
-        for (Direction d : Direction.values()) adjacent.add(id(world.getBlockState(pos.offset(d))));
-        List<String> nearby = new ArrayList<>();
-        for (BlockPos p : BlockPos.iterate(pos.add(-3, -3, -3), pos.add(3, 3, 3))) nearby.add(id(world.getBlockState(p)));
-        return Safety.breakRefusal(id(state), nearby, adjacent);
+        String registryId = Registries.BLOCK.getId(state.getBlock()).toString();
+        String path = id(state);
+        boolean ore = isOreTag(state);
+        boolean log = state.isIn(BlockTags.LOGS) && naturalTree(world, pos);
+        boolean terrain = Safety.natural(path) && !state.isIn(BlockTags.LOGS);
+        boolean crop = state.getBlock() instanceof CropBlock cropBlock && cropBlock.isMature(state);
+        boolean lavaNear = false;
+        for (Direction direction : Direction.values()) {
+            if (world.getFluidState(pos.offset(direction)).isIn(FluidTags.LAVA)) {
+                lavaNear = true;
+                break;
+            }
+        }
+        boolean toolRequired = state.isToolRequired();
+        boolean suitableTool = !toolRequired || c.bestTool(state).isSuitableFor(state);
+        double distance = c.getPos().distanceTo(Vec3d.ofCenter(pos));
+        float hardness = state.getHardness(world, pos);
+        BlockKnowledge.Facts facts = new BlockKnowledge.Facts(
+                registryId,
+                state.isAir(),
+                !world.getFluidState(pos).isEmpty(),
+                ore,
+                log,
+                terrain,
+                crop,
+                state.hasBlockEntity(),
+                state.isReplaceable(),
+                hardness < 0,
+                !mayChange(c, world, pos),
+                lavaNear,
+                false,
+                suitableTool,
+                toolRequired,
+                hardness,
+                distance,
+                distance,
+                true
+        );
+        return BlockKnowledge.assess(facts);
+    }
+
+    static boolean isOreTag(BlockState state) {
+        return state.isIn(BlockTags.COAL_ORES)
+                || state.isIn(BlockTags.COPPER_ORES)
+                || state.isIn(BlockTags.DIAMOND_ORES)
+                || state.isIn(BlockTags.EMERALD_ORES)
+                || state.isIn(BlockTags.GOLD_ORES)
+                || state.isIn(BlockTags.IRON_ORES)
+                || state.isIn(BlockTags.LAPIS_ORES)
+                || state.isIn(BlockTags.REDSTONE_ORES);
+    }
+
+    static boolean matchesOre(BlockState state, String ore) {
+        return switch (ore) {
+            case "coal" -> state.isIn(BlockTags.COAL_ORES);
+            case "copper" -> state.isIn(BlockTags.COPPER_ORES);
+            case "diamond" -> state.isIn(BlockTags.DIAMOND_ORES);
+            case "emerald" -> state.isIn(BlockTags.EMERALD_ORES);
+            case "gold" -> state.isIn(BlockTags.GOLD_ORES);
+            case "iron" -> state.isIn(BlockTags.IRON_ORES);
+            case "lapis" -> state.isIn(BlockTags.LAPIS_ORES);
+            case "redstone" -> state.isIn(BlockTags.REDSTONE_ORES);
+            case "ancient_debris" -> "ancient_debris".equals(id(state));
+            case "quartz" -> id(state).endsWith("quartz_ore");
+            default -> false;
+        };
     }
     static boolean builtNearby(ServerWorld world, BlockPos center, int radius) {
         for (BlockPos p : BlockPos.iterate(center.add(-radius, -2, -radius), center.add(radius, 3, radius)))
