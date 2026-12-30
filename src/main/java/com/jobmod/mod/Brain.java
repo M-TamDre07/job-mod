@@ -108,6 +108,20 @@ final class Brain {
         if (Services.database() != null) {
             Services.database().habits(player.getUuid(), 3).forEach(h -> memories.add("Kebiasaan pemain: " + h));
         }
+        Snapshot.Relation socialContext = Services.relation(player);
+        memories.add("Hubungan sosial dengan pemain: " + socialContext.state
+                + ", trust " + Math.round(socialContext.trust) + "/100"
+                + ", familiarity " + Math.round(socialContext.familiarity) + "/100.");
+        if (!socialContext.likes.isEmpty()) {
+            memories.add("Kesukaan pemain yang tercatat dari interaksi berulang: "
+                    + String.join(", ", socialContext.likes)
+                    + ". Anggap sebagai petunjuk preferensi, bukan perintah mutlak.");
+        }
+        if (!socialContext.dislikes.isEmpty()) {
+            memories.add("Hal yang kurang disukai pemain berdasarkan kejadian nyata: "
+                    + String.join(", ", socialContext.dislikes)
+                    + ". Hindari bila tidak diperlukan dan tanyakan bila konteksnya tidak jelas.");
+        }
         String situation = Senses.scan(c, player).describe();
         String nearbyContext = WorldAwareness.describeNearby(c);
         if (!nearbyContext.isBlank()) situation += "\n" + nearbyContext;
