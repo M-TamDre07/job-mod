@@ -17,6 +17,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -106,7 +107,6 @@ final class Tasks {
         @Override
         public boolean tick(CompanionEntity c, ServerWorld world) {
             if (target == null || !wanted.test(c, world, target)) {
-                if (c.age % 20 != 0) return false;
                 if (c.age % 40 != 0) return false;
                 target = findBestTarget(c, world);
                 if (target == null) throw new TaskFailed("Tidak ada target yang dikenali dan aman di sekitar untuk " + name);
