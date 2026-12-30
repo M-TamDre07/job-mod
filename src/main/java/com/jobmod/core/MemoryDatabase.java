@@ -145,14 +145,15 @@ public final class MemoryDatabase implements AutoCloseable {
                 .replaceAll("[^a-z0-9_.:-]", "_").trim();
         if (normalized.isBlank()) return relation(player);
         if (normalized.length() > 48) normalized = normalized.substring(0, 48);
+        final String preferenceKey = normalized;
         int change = Math.max(-2, Math.min(2, delta));
         Snapshot.Relation r = relation(player);
-        int score = Math.max(-10, Math.min(10, r.preferences.getOrDefault(normalized, 0) + change));
-        r.preferences.put(normalized, score);
+        int score = Math.max(-10, Math.min(10, r.preferences.getOrDefault(preferenceKey, 0) + change));
+        r.preferences.put(preferenceKey, score);
         while (r.preferences.size() > PREFERENCE_LIMIT) {
             String oldest = r.preferences.keySet().iterator().next();
-            if (oldest.equals(normalized) && r.preferences.size() > 1) {
-                oldest = r.preferences.keySet().stream().filter(k -> !k.equals(normalized)).findFirst().orElse(oldest);
+            if (oldest.equals(preferenceKey) && r.preferences.size() > 1) {
+                oldest = r.preferences.keySet().stream().filter(k -> !k.equals(preferenceKey)).findFirst().orElse(oldest);
             }
             r.preferences.remove(oldest);
         }
