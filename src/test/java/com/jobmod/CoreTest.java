@@ -48,6 +48,9 @@ class CoreTest {
             for (int i = 0; i < 15; i++) db.addSkillResult(CharacterId.JOB, "mining", true, 10);
             db.addSkillResult(CharacterId.JOB, "mining", false, 0);
             db.recordEpisode(CharacterId.JOB, "totem", "hidup lagi", "overworld", 1, 2, 3, true, 5);
+            db.recordPreference(player, "gift.food.apple", 1, 10);
+            db.recordPreference(player, "gift.food.apple", 1, 11);
+            db.recordPreference(player, "activity.mining", 1, 12);
             for (int i = 0; i < 4; i++) db.adjustTrust(player, -10, "dipukul", 1);
         }
         try (var db = new MemoryDatabase(file)) {
@@ -56,7 +59,11 @@ class CoreTest {
             assertTrue(db.skills(CharacterId.TASKA).isEmpty());
             assertEquals(1, db.countEpisodes(CharacterId.JOB, "totem"));
             assertEquals("hidup lagi", db.episodes(CharacterId.JOB, 10).get(0).summary);
-            assertEquals("HOSTILE", db.relation(player).state);
+            var relation = db.relation(player);
+            assertEquals("HOSTILE", relation.state);
+            assertEquals(2, relation.preferences.get("gift.food.apple"));
+            assertTrue(relation.likes.contains("gift.food.apple"));
+            assertEquals(1, relation.preferences.get("activity.mining"));
         }
     }
     @Test void tradesFollowRelationship() {
