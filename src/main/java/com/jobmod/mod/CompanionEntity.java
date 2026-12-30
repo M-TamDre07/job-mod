@@ -76,6 +76,7 @@ public class CompanionEntity extends PathAwareEntity {
     private UUID worldIdentity;
     private String note = "";
     private int combatTicks;
+    private long safetyOverrideUntil;
     long lastTotemTick = -100_000;
     long lastGiftTick = -100_000;
     private final Deque<Task> tasks = new ArrayDeque<>();
@@ -129,9 +130,12 @@ public class CompanionEntity extends PathAwareEntity {
         });
         goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
         goalSelector.add(9, new LookAroundGoal(this));
-        targetSelector.add(1, new RevengeGoal(this, PlayerEntity.class, CompanionEntity.class));
+        targetSelector.add(1, new RevengeGoal(this, PlayerEntity.class, CompanionEntity.class) {
+            @Override public boolean canStart() { return !isSafetyOverrideActive() && super.canStart(); }
+        });
         targetSelector.add(2, new ActiveTargetGoal<>(this, HostileEntity.class, 10, true, false,
-                e -> !(e instanceof CreeperEntity) || (has(Items.BOW) && has(Items.ARROW))));
+                e -> !isSafetyOverrideActive()
+                        && (!(e instanceof CreeperEntity) || (has(Items.BOW) && has(Items.ARROW))));
     }
 
     @Override public void tickMovement() { tickHandSwing(); super.tickMovement(); }
@@ -182,9 +186,14 @@ public class CompanionEntity extends PathAwareEntity {
             ChunkPos chunk = new ChunkPos(getBlockPos());
             world.getChunkManager().addTicket(TICKET, chunk, 2, chunk);
         }
-        LivingEntity target = getTarget();
-        if (target != null && target.isAlive()) combatTicks = 100;
-        else if (combatTicks > 0) combatTicks--;
+        if (isSafetyOverrideActive()) {
+            setTarget(null);
+            combatTicks = 0;
+        } else {
+            LivingEntity target = getTarget();
+            if (target != null && target.isAlive()) combatTicks = 100;
+            else if (combatTicks > 0) combatTicks--;
+        }
         if (age % 10 == 0) { defendOwner(world); refreshLoadout(); }
         if (age % 40 == 0 && (hunger <= 14 || getHealth() < getMaxHealth() - 4)) eat();
         if (age % 100 == 0) {
@@ -287,7 +296,7 @@ public class CompanionEntity extends PathAwareEntity {
         wear(EquipmentSlot.OFFHAND, fight && has(Items.SHIELD) ? Items.SHIELD : Items.AIR);
     }
     private void defendOwner(ServerWorld world) {
-        if (!hasActiveHire() || owner == null || getTarget() != null) return;
+        if (isSafetyOverrideActive() || !hasActiveHire() || owner == null || getTarget() != null) return;
         PlayerEntity player = world.getPlayerByUuid(owner);
         if (player == null || squaredDistanceTo(player) > 576) return;
         LivingEntity attacker = player.getAttacker();
@@ -384,6 +393,28 @@ public class CompanionEntity extends PathAwareEntity {
         if (!getEquippedStack(slot).isOf(item)) equipStack(slot, new ItemStack(item));
     }
     public boolean inCombat() { return combatTicks > 0; }
+
+    /** Temporary defensive override; no new targets are acquired during this window. */
+    boolean isSafetyOverrideActive() {
+        return getWorld().getTime() < safetyOverrideUntil;
+    }
+
+    void retreatToOwner(long durationTicks) {
+        safetyOverrideUntil = Math.max(safetyOverrideUntil,
+                getWorld().getTime() + Math.max(40, Math.min(1200, durationTicks)));
+        combatTicks = 0;
+        setTarget(null);
+        setMode(owner != null && hasActiveHire() ? Mode.FOLLOW : Mode.STAY);
+    }
+
+    void holdPositionForSafety(long durationTicks) {
+        safetyOverrideUntil = Math.max(safetyOverrideUntil,
+                getWorld().getTime() + Math.max(40, Math.min(1200, durationTicks)));
+        combatTicks = 0;
+        setTarget(null);
+        setMode(Mode.STAY);
+    }
+
     public Mode mode() { return mode; }
     public void setMode(Mode newMode) {
         clearTasks(); mode = newMode; note = ""; getNavigation().stop();
