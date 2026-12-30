@@ -1,5 +1,9 @@
 package com.jobmod.core;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,6 +29,8 @@ import java.util.UUID;
 public final class MemoryDatabase implements AutoCloseable {
     private static final Logger LOG = LoggerFactory.getLogger("job_mod");
     private static final int EPISODE_LIMIT = 500;
+    private static final int PREFERENCE_LIMIT = 32;
+    private static final Gson JSON = new Gson();
 
     private final Connection db;
 
@@ -111,14 +117,21 @@ public final class MemoryDatabase implements AutoCloseable {
     }
 
     /** Hubungan sosial dibagi Job dan Taska (sesuai skema: satu baris per pemain). */
+    /** Social memory is shared by Job and Taska and keyed by the player's stable UUID. */
     public synchronized Snapshot.Relation relation(UUID player) {
         Snapshot.Relation r = new Snapshot.Relation();
-        try (PreparedStatement ps = prepare("SELECT trust_score,familiarity,relation_state FROM social_memory WHERE player_uuid=?",
-                player.toString()); ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = prepare("SELECT trust_score,familiarity,relation_state,preferences_json "
+                + "FROM social_memory WHERE player_uuid=?", player.toString());
+             ResultSet rs = ps.executeQuery()) {
             if (rs.next()) {
                 r.trust = rs.getDouble(1);
                 r.familiarity = rs.getDouble(2);
                 r.state = rs.getString(3);
+                r.preferences.putAll(parsePreferences(rs.getString(4)));
+                r.preferences.forEach((key, score) -> {
+                    if (score >= 2) r.likes.add(key);
+                    else if (score <= -2) r.dislikes.add(key);
+                });
             }
         } catch (SQLException e) {
             LOG.error("Gagal membaca hubungan", e);
@@ -126,15 +139,62 @@ public final class MemoryDatabase implements AutoCloseable {
         return r;
     }
 
+    /** Preferences are learned only from explicit, meaningful in-game events. */
+    public synchronized Snapshot.Relation recordPreference(UUID player, String key, int delta, long tick) {
+        String normalized = key == null ? "" : key.toLowerCase(java.util.Locale.ROOT)
+                .replaceAll("[^a-z0-9_.:-]", "_").trim();
+        if (normalized.isBlank()) return relation(player);
+        if (normalized.length() > 48) normalized = normalized.substring(0, 48);
+        int change = Math.max(-2, Math.min(2, delta));
+        Snapshot.Relation r = relation(player);
+        int score = Math.max(-10, Math.min(10, r.preferences.getOrDefault(normalized, 0) + change));
+        r.preferences.put(normalized, score);
+        while (r.preferences.size() > PREFERENCE_LIMIT) {
+            String oldest = r.preferences.keySet().iterator().next();
+            if (oldest.equals(normalized) && r.preferences.size() > 1) {
+                oldest = r.preferences.keySet().stream().filter(k -> !k.equals(normalized)).findFirst().orElse(oldest);
+            }
+            r.preferences.remove(oldest);
+        }
+        String json = JSON.toJson(r.preferences);
+        update("INSERT INTO social_memory(player_uuid,trust_score,familiarity,relation_state,hostile,preferences_json,updated_tick) "
+                        + "VALUES(?,?,?,?,?,?,?) ON CONFLICT(player_uuid) DO UPDATE SET "
+                        + "preferences_json=excluded.preferences_json, updated_tick=excluded.updated_tick",
+                player.toString(), r.trust, r.familiarity, r.state, "HOSTILE".equals(r.state) ? 1 : 0, json, tick);
+        return relation(player);
+    }
+
+    private static java.util.Map<String, Integer> parsePreferences(String json) {
+        java.util.Map<String, Integer> values = new java.util.LinkedHashMap<>();
+        if (json == null || json.isBlank()) return values;
+        try {
+            JsonObject object = JsonParser.parseString(json).getAsJsonObject();
+            for (var entry : object.entrySet()) {
+                JsonElement value = entry.getValue();
+                if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()) {
+                    values.put(entry.getKey(), Math.max(-10, Math.min(10, value.getAsInt())));
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // A malformed optional preference blob must not break the relationship row.
+        }
+        return values;
+    }
+
     public synchronized Snapshot.Relation adjustTrust(UUID player, double delta, String incident, long tick) {
         Snapshot.Relation r = relation(player);
         r.trust = Math.max(0, Math.min(100, r.trust + delta));
         r.familiarity = Math.min(100, r.familiarity + 1);
         r.state = stateFor(r.trust);
-        update("INSERT OR REPLACE INTO social_memory(player_uuid,trust_score,familiarity,relation_state,hostile,"
-                        + "last_incident_summary,updated_tick) VALUES(?,?,?,?,?,?,?)",
+        // UPSERT, not REPLACE: REPLACE used to reset preferences_json and social counters.
+        update("INSERT INTO social_memory(player_uuid,trust_score,familiarity,relation_state,hostile,"
+                        + "last_incident_summary,updated_tick) VALUES(?,?,?,?,?,?,?) "
+                        + "ON CONFLICT(player_uuid) DO UPDATE SET trust_score=excluded.trust_score, "
+                        + "familiarity=excluded.familiarity, relation_state=excluded.relation_state, "
+                        + "hostile=excluded.hostile, last_incident_summary=excluded.last_incident_summary, "
+                        + "updated_tick=excluded.updated_tick",
                 player.toString(), r.trust, r.familiarity, r.state, "HOSTILE".equals(r.state) ? 1 : 0, incident, tick);
-        return r;
+        return relation(player);
     }
 
     public record Note(String kind, String text, String dimension, int x, int y, int z) {
@@ -199,10 +259,15 @@ public final class MemoryDatabase implements AutoCloseable {
 
     /** Menghitung kebiasaan pemain (mis. bijih yang ditambang pada ketinggian berapa). */
     public synchronized void observe(UUID player, String type, String key) {
+        observe(player, type, key, System.currentTimeMillis());
+    }
+
+    public synchronized void observe(UUID player, String type, String key, long gameTick) {
         update("INSERT INTO player_behavior_patterns(player_uuid,pattern_type,pattern_key,confidence,"
-                + "sample_count,last_observed_tick) VALUES(?,?,?,0,1,?) "
-                + "ON CONFLICT(player_uuid,pattern_type,pattern_key) DO UPDATE SET sample_count=sample_count+1,"
-                + "last_observed_tick=excluded.last_observed_tick", player.toString(), type, key, System.currentTimeMillis());
+                + "sample_count,last_observed_tick) VALUES(?,?,?,0.2,1,?) "
+                + "ON CONFLICT(player_uuid,pattern_type,pattern_key) DO UPDATE SET "
+                + "sample_count=sample_count+1, confidence=MIN(0.95,confidence+0.05), "
+                + "last_observed_tick=excluded.last_observed_tick", player.toString(), type, key, gameTick);
     }
 
     public synchronized List<String> habits(UUID player, int limit) {
