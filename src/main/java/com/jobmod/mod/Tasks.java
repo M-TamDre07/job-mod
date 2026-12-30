@@ -59,7 +59,10 @@ final class Tasks {
     static Task mine(String ore, int count) {
         List<String> ids = ItemNames.oreBlocks(ore);
         return new Harvest("menambang " + count + " " + ore, "mine", ore, count,
-                (c, w, p) -> ids.contains(Work.id(w.getBlockState(p))), true);
+                (c, w, p) -> {
+                    BlockState state = w.getBlockState(p);
+                    return ids.contains(Work.id(state)) || Work.matchesOre(state, ore);
+                }, true);
     }
     private interface Wanted { boolean test(CompanionEntity c, ServerWorld world, BlockPos pos); }
     private static final class Harvest implements Task {
@@ -76,6 +79,27 @@ final class Tasks {
             this.name = name; this.type = type; this.what = what; this.total = count;
             this.left = count; this.wanted = wanted; this.mayDig = mayDig;
         }
+        private BlockPos findBestTarget(CompanionEntity c, ServerWorld world) {
+            record Candidate(BlockPos pos, double score) {}
+            List<Candidate> candidates = new ArrayList<>();
+            BlockPos center = c.getBlockPos();
+            int inspected = 0;
+            for (BlockPos pos : BlockPos.iterate(center.add(-8, -4, -8), center.add(8, 4, 8))) {
+                if (++inspected > 2601) break;
+                if (!world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)) continue;
+                if (skipped.contains(pos) || !wanted.test(c, world, pos)) continue;
+                BlockKnowledge.Assessment assessment = Work.assess(c, world, pos);
+                if (!assessment.safeToHarvest()) continue;
+                candidates.add(new Candidate(pos.toImmutable(), assessment.priority()));
+            }
+            candidates.sort((a, b) -> Double.compare(b.score(), a.score()));
+            // Expensive nearby-structure checks are only run for the best candidates.
+            for (Candidate candidate : candidates.stream().limit(24).toList()) {
+                if (Work.refusal(c, world, candidate.pos()) == null) return candidate.pos();
+            }
+            return null;
+        }
+
         @Override public String describe() { return name; }
         @Override public NbtCompound save() { return data(type, what, left); }
         @Override public String progress() { return (total - left) + "/" + total; }
@@ -83,13 +107,9 @@ final class Tasks {
         public boolean tick(CompanionEntity c, ServerWorld world) {
             if (target == null || !wanted.test(c, world, target)) {
                 if (c.age % 20 != 0) return false;
-                int[] refused = {0};
-                target = BlockPos.findClosest(c.getBlockPos(), 16, 8, p -> {
-                    if (refused[0] >= 64 || skipped.contains(p) || !wanted.test(c, world, p)) return false;
-                    if (Work.refusal(c, world, p) == null) return true;
-                    refused[0]++; return false;
-                }).map(BlockPos::toImmutable).orElse(null);
-                if (target == null) throw new TaskFailed("Tidak ada lagi yang aman di sekitar untuk " + name);
+                if (c.age % 40 != 0) return false;
+                target = findBestTarget(c, world);
+                if (target == null) throw new TaskFailed("Tidak ada target yang dikenali dan aman di sekitar untuk " + name);
                 working = 0;
             }
             BlockState state = world.getBlockState(target);
